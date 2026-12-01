@@ -76,6 +76,10 @@ no scrolling. `phone` is portrait-only, so a sideways phone gets the desktop car
 it's inline feedback, find it's buttons in the card). Turning the phone mid-question re-frames the
 map (`MapV.box`, the last view `fit()` framed).
 
+**Map borders** use their own tokens: `--edge` for countries in play (near-white in dark mode, so
+neighbours read apart) and `--edge-out` for countries outside the round and the background land,
+dimmer so they don't compete. In light mode both match `--border`.
+
 **Answer checking:**
 - `pick`/`find` compare object identity against the country record.
 - `type` runs input through `judge()`: normalizes the string (`norm()` strips accents/diacritics,
