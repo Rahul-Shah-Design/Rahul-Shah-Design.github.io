@@ -70,6 +70,12 @@ card's `.status` box reserves room for a three-line feedback message and the hin
 answer, so nothing moves when you answer. In mixed rounds the map's size changes between
 questions, so `MapV.fit()` re-reads it before framing.
 
+**Phone turned sideways** (`orientation: landscape` and at most 520px tall): the play screen
+becomes a grid, the map on the left and the question card on the right, sized to the screen with
+no scrolling. `phone` is portrait-only, so a sideways phone gets the desktop card behaviour (pick
+it's inline feedback, find it's buttons in the card). Turning the phone mid-question re-frames the
+map (`MapV.box`, the last view `fit()` framed).
+
 **Answer checking:**
 - `pick`/`find` compare object identity against the country record.
 - `type` runs input through `judge()`: normalizes the string (`norm()` strips accents/diacritics,

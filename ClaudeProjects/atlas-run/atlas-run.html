@@ -236,6 +236,22 @@ legend{font:600 18px/1.2 var(--display);margin:26px 0 10px;padding:0}
   #play.find .actions{order:3;display:flex;justify-content:flex-end;align-items:center;min-height:51px}
   #play.find .actions .next{margin:0}
 }
+/* Phone turned sideways: the map on the left, the question card on the right, side by side.
+   Everything fits the short screen without scrolling. JS treats this as not-a-phone (see `phone`),
+   so pick it uses its inline card and find it keeps its buttons in the card. */
+@media (orientation:landscape) and (max-height:520px){
+  .app{max-width:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:6px}
+  #play:not([hidden]){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 14px;
+    height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 6px);height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 6px);padding-bottom:8px}
+  #play .qhead{grid-column:1 / -1;padding-top:0}
+  #play .map,#play .map.mode-pick,#play.type .map,#play.find .map{grid-column:1;grid-row:2 / span 2;height:auto;min-height:0;max-height:none;margin:0;order:0}
+  #play .panel,#play.type .panel{grid-column:2;grid-row:2;align-self:start;max-height:100%;overflow:auto;padding:14px}
+  #play .actions:not(:empty){grid-column:2;grid-row:3;display:flex;justify-content:flex-end;align-items:center;gap:8px;min-height:0;order:0}
+  .prompt{font-size:21px}
+  .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .answers button{min-height:48px;padding:8px 26px 8px 10px;font-size:15px;overflow-wrap:anywhere}
+  #play .panel{overflow-x:hidden}
+}
 </style>
 </head>
 <body>
@@ -309,7 +325,7 @@ const MODES = [
   ["mixed","Mixed","All three, shuffled."]];
 const LENS = [["10","10"],["20","20"],["all","All"]];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const phone = matchMedia("(max-width:699px)");
+const phone = matchMedia("(max-width:699px) and (orientation:portrait)"); // a phone turned sideways gets the side-by-side layout instead
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
@@ -586,7 +602,7 @@ const MapV = {
     return [[cx-w/2,cy-h/2],[cx+w/2,cy+h/2]];
   },
   fit(b, instant){
-    if(!this.svg) return;
+    if(!this.svg) return; this.box = b;
     this.size(); // the map's height changes with the question mode in mixed rounds
     const w=b[1][0]-b[0][0], h=b[1][1]-b[0][1], cx=(b[0][0]+b[1][0])/2, cy=(b[0][1]+b[1][1])/2;
     const k = Math.min(this.cw/w, this.ch/h)*0.92;
@@ -888,6 +904,8 @@ $("play").addEventListener("touchend", keepTyping, {capture:true, passive:false}
 $("play").addEventListener("mousedown", keepTyping, true);
 document.addEventListener("keydown", e=>{ if(e.key==="Enter" && !$("nextBtn").hidden && document.activeElement.id!=="ti"){ e.preventDefault(); G.next(); } });
 MapV.init();
+// turning the phone swaps the layout, so frame the current view again once it has settled
+matchMedia("(orientation: landscape)").addEventListener("change", ()=>{ if(!$("play").hidden && MapV.box) setTimeout(()=>MapV.fit(MapV.box, true), 300); });
 })();
 </script>
 </body>
