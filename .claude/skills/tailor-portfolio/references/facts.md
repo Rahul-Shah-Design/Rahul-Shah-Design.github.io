@@ -33,6 +33,7 @@ If a page or résumé gains a new fact, add it here. Anything not listed: ask Ra
 1. **Encourage onboarding.** Classroom research → found the real drop-off → rebuilt the flow
    with chunking and micro-interactions → Encoura's first A/B test. Can be told research first
    (College Board) or problem first → measured result (ParentSquare).
+   **Shipped Fall 2026**: its status note reads "Shipped Fall 2026", never "Shipping".
 2. **Encourage for Educators.** Counselor workflow: student status tracking, roster tools,
    groups, seeing who's stuck and why. Can be framed as a counselor's first group and first run.
 3. **Chiron** (personal project, Mar 2026–present). A Claude Skill that acts as a Socratic AI
