@@ -19,8 +19,8 @@ type="application/json">` block (`MD`) — pre-projected SVG path data plus boun
 label centroids per country, so no runtime geo-projection math is needed. That JSON block is one
 very long line and dominates the file size; treat it as a data asset, not code to hand-edit.
 
-**No persistence.** Unlike BudgetTracker/GrindLog, this game keeps no `localStorage` state —
-every round starts fresh, nothing is saved between visits.
+**Almost no persistence.** Every round starts fresh. The only thing kept between visits is the
+sound/vibration toggle (`localStorage` key `atlasRun.sound`).
 
 **Flow:** `setup` → `play` → `results`, toggled via `show(id)` which hides/shows the three
 `<section>`s.
@@ -70,6 +70,16 @@ card's `.status` box reserves room for a three-line feedback message and the hin
 answer, so nothing moves when you answer. In mixed rounds the map's size changes between
 questions, so `MapV.fit()` re-reads it before framing.
 
+**Phone turned sideways** (`orientation: landscape` and at most 520px tall): the play screen
+becomes a grid, the map on the left and the question card on the right, sized to the screen with
+no scrolling. `phone` is portrait-only, so a sideways phone gets the desktop card behaviour (pick
+it's inline feedback, find it's buttons in the card). Turning the phone mid-question re-frames the
+map (`MapV.box`, the last view `fit()` framed).
+
+**Map borders** use their own tokens: `--edge` for countries in play (near-white in dark mode, so
+neighbours read apart) and `--edge-out` for countries outside the round and the background land,
+dimmer so they don't compete. In light mode both match `--border`.
+
 **Answer checking:**
 - `pick`/`find` compare object identity against the country record.
 - `type` runs input through `judge()`: normalizes the string (`norm()` strips accents/diacritics,
@@ -116,3 +126,43 @@ button.
 - The Pacific-centred projection (`pd`/`pb`/`pc`) only exists for Oceania, East & Southeast Asia
   and a few neighbours, so `MapV.build` uses it only when every selected country has a `pc`.
   Oceania mixed with any other region falls back to the regular projection.
+
+## Juice (micro-interactions)
+
+Chosen from a sampler of 20 ideas (kept: region mini map, mode demos, start reveal, target ping,
+right-answer flood, pick-it check, type-it fly, progress trail, boomerang, score count-up, missed
+outlines, sound, vibration). Not built yet, rated "maybe": title flight path, wrong-answer arrow
+(without shaking the map), passport stamps,
+perfect-round celebration (try bespoke before adding Lottie). Cut: map wave, flight between
+questions, mascot. All of it is bespoke SVG/CSS/Web Audio; no animation library.
+
+- **Rules.** Effects are overlays or transforms only; nothing changes layout (the cards' heights
+  and the phone "type it" fit depend on it). `#ti` is never blurred, replaced or disabled.
+  JS animations go through `motion()`, which skips them under `prefers-reduced-motion` (the CSS
+  rule only stops CSS animations). Confetti (`FX`) is one fixed canvas, also off under reduced motion.
+- **Sound** (`Snd`) is synthesised with Web Audio, no files. `buzz()` vibrates (Android only).
+  Both follow the `.sndbtn` toggle on the setup and play screens.
+- **Setup.** `Mini` draws the world mini map under the region chips; picked regions light up in a
+  wave from their centre and the view moves to them. Each mode card loops a CSS demo (`MODE_ICON`)
+  while selected or hovered. `startRound()` opens the play screen in a circle from the Start
+  button; `G.start` still runs inside the tap so "type it" can open the iPhone keyboard, while
+  `#setup` is pinned (`position:fixed`) underneath until the circle covers it.
+- **Map.** `MapV.ping` replaces the old stroke pulse: three rings, constant on screen, started
+  680ms after the camera move. `MapV.flood` floods green from the tap point (or the centre) over
+  the country's previous fill; labels pop in with `MapV.spring`. Both draw into `#fx`.
+- **Answers.** Pick it: the right button bounces, draws a check (CSS) and throws confetti from its
+  edges (`FX.edges`); a wrong one shakes. Type it: a miss shakes the input; a right answer flies
+  from the input to the map label (`G.flyName`). Find it: confetti from the tap point.
+- **Progress trail** (`G.prog`, `G.dot`): a dot per question for rounds of 20 or fewer (green first
+  try, red otherwise), a bar beyond that; a plane marker shows where you are and the count rolls
+  up (`rollTo`). A re-queued miss sends a boomerang from the feedback line to the slot where it
+  should come back (`G.boomerang`), leaving a dashed `.dot.back`. (`.ghost` is the button style;
+  don't reuse the name.)
+- **Results.** The score counts up then bounces; missed chips arrive one by one and show the
+  country's outline on hover or focus (`showOutline`).
+- **Streak** (`Streak`): a badge on the map's top-left corner from the first
+  right answer. The vehicle upgrades car → bus → train → plane → rocket at milestones that split the
+  round into fifths (`milestones(T)`: 10 questions → 2/4/6/8, 20 → 4/8/12/16), so a perfect round
+  ends on the rocket. Within a vehicle the bob speed, speed lines, confetti and chime pitch ramp
+  across its fifth, and each new vehicle starts them small again. The streak resets every round;
+  a miss or "I don't know" puffs it out in smoke.
