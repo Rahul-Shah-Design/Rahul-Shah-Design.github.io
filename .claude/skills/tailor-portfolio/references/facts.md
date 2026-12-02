@@ -26,6 +26,7 @@ If a page or résumé gains a new fact, add it here. Anything not listed: ask Ra
 | Onboarding survey audience | "150,000+ students" | The onboarding case and the React Native résumé bullet |
 | Onboarding result | survey asked for **2x** the data, completion **held near 84%**, a **4.2-point dip** | Never "no drop" or "maintained completion" on a page |
 | A/B test | Encoura's **first in-app A/B test** | |
+| Onboarding status | **Shipped** | Shipped by Dec 2026; earlier pages said "Shipping Fall 2026" and were all updated |
 | Educators | counselors "track hundreds of students at once" | |
 
 ## Case studies
