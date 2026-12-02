@@ -225,8 +225,10 @@
     box-shadow:var(--shadow-2);
   }
   .device.filled img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .device.filled.bleed{ aspect-ratio:800/440; }
-  .device.filled.bleed img{ width:calc(100% + 8px); height:calc(100% + 8px); margin:-4px; }
+  /* the GIF slide: a close-up of the section-complete icons (800x720), fitted
+     whole into the screenshots' frame on the GIF's own near-white ground */
+  .device.filled.bleed{ background:#fefcff; }
+  .device.filled.bleed img{ object-fit:contain; }
   .device.filled.tall{ aspect-ratio:1465/957; }
 
   .gif-toggle{
@@ -848,7 +850,7 @@
     <h2 class="case-title" id="title-resume">Résumé</h2>
     <figure class="resume-thumb" style="margin-left:0">
       <button type="button" class="zoom-btn" aria-label="Enlarge résumé image"><img class="resume-embed" src="resume.png" alt="Rahul Shah's r&eacute;sum&eacute;, one page: experience at Chiron, Encoura, Rochester Regional Health and Prudential Financial, then education and a skills list. Download the PDF for the accessible text version." width="1836" height="2376" loading="lazy"></button>
-      <figcaption>One page, tailored for the Wikimedia Foundation.
+      <figcaption>Tailored for the Wikimedia Foundation.
         <a class="btn btn-ink" href="resume.pdf" download="Rahul-Shah-Resume-WikimediaFoundation.pdf"><span aria-hidden="true">↓</span> Download PDF</a>
       </figcaption>
     </figure>
@@ -865,7 +867,7 @@
         <li><a href="https://www.linkedin.com/in/rahul-shah-design/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in new tab)</span></a></li>
         <li><a href="https://github.com/Rahul-Shah-Design" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in new tab)</span></a></li>
       </ul>
-      <p class="footer-base">Designed and built by Rahul Shah. Links in the text go to Wikipedia and open in a new tab.</p>
+      <p class="footer-base">Designed and built by Rahul Shah.</p>
     </div>
   </footer>
 
@@ -1087,18 +1089,18 @@
         "onboard-1.png",
         "onboard-2.png",
         "onboard-3.webp",
-        "onboard-4.gif",
+        "icon-animation-loop.gif",
         "onboard-5.png",
         "onboard-6.png"
       ],
       // slide index -> first-frame still, for the pause control and for
       // visitors whose OS asks for reduced motion
-      posters: { 3: "onboard-4-poster.webp" },
+      posters: { 3: "icon-animation-loop-poster.webp" },
       alts: [
         "The Encourage onboarding survey as it shipped, on a phone.",
         "The previous onboarding design: boxed questions under a single full-length progress bar.",
         "The account verification step students stalled on during classroom research.",
-        "The redesigned flow, questions chunked by topic, playing its section-complete animation on Next.",
+        "The four onboarding section icons in navy and mint, a student for My Profile, a backpack for Plan Your Future, a school for Match with Colleges and a piggy bank with a coin for Match with Scholarships, each playing the animation for finishing its section.",
         "Account creation moved to the start of the flow, with the option to swap to a different email address.",
         "The A/B test results comparing completion between the old and doubled-length surveys.",
       ],
