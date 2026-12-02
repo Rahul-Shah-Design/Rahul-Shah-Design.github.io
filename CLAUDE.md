@@ -175,7 +175,7 @@ the others. **The `.docx` is the source; edit it, never the PDF.**
 `parentsquare/resume.docx` is tailored for ParentSquare (the Wayfinder copy as is, which Rahul prefers to the more heavily tailored versions, with the link changed to its page and the contact line centred).
 `collegeboard/resume.docx` is the ParentSquare copy with the link changed to `/collegeboard`.
 `panorama/resume.docx` is tailored for Panorama (built from the College Board copy: AI prototyping, Data Jams and a design system bullet lead the Encoura bullets, Research & Data in Skills with Statistics and Data Visualization; the Chiron mastery-gating and "maintaining completion" lines corrected).
-`wikimedia/resume.docx` is tailored for Wikimedia (built from the College Board copy, at Rahul's request: research, experimentation, accessibility and design systems in the summary; onboarding bullet told from classroom research to "held near 84%"; a design-system bullet; analytics and AI prototyping merged into one bullet; Research second in Skills; the Chiron bullet no longer says it gates on mastery).
+`wikimedia/resume.docx` is the College Board copy with the link changed to `/wikimedia` and only two lines corrected in his own wording: the Chiron bullet "finds where a learner is stuck" instead of gating on mastery, and onboarding "holding completion near 84%" instead of "maintaining completion rates". A more heavily rewritten version was built first and Rahul rejected it as overbaked.
 `modern-classroom-project/resume.docx` is a copy of the root master, not yet tailored.
 
 **A tailored résumé shows and links its own page.** The header's site link in `playlab/resume.docx`

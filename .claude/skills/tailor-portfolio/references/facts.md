@@ -58,6 +58,7 @@ If a page or résumé gains a new fact, add it here. Anything not listed: ask Ra
 
 ## Corrections Rahul has already made (don't reintroduce)
 
+- **Don't rewrite his résumé per company.** Copy the base résumé's wording and change only the link and any line a correction above requires, as close to his sentence as possible. Rewritten summaries, merged bullets and colon-led bullets ("X: it does Y") read as AI to him (Wikimedia, Dec 2026).
 - "React and React Native", not "native iOS/Android".
 - No parent/family design experience; users are students and educators.
 - No multilingual, translation or RTL work.
