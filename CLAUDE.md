@@ -74,6 +74,7 @@ vibe-coded projects have their own index at `ClaudeProjects/index.html`, which i
 | User State Map | `ClaudeProjects/User State Map/` | Interactive US map of college destination flows by state |
 | Atlas Run | `ClaudeProjects/atlas-run/` | Geography quiz game — pick/find/type countries on an interactive D3 world map |
 | Wada Palette | `ClaudeProjects/WadaPalette/` | Explorer for Sanzo Wada's color combinations, with locks, shades, skin tone and a wardrobe/outfit mode |
+| Card Games | `ClaudeProjects/CardGames/` | Solo Scoundrel and solo Regicide, with everything tracked; installable to a phone home screen |
 
 ## Chiron Session Replay (root page)
 

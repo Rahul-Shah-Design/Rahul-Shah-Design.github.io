@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Scoundrel and Regicide</title>
+<meta name="claude:search" content="Two solo card games on one page: Scoundrel, a dungeon crawl through a 44-card deck, and solo Regicide, a fight against twelve royals. Pick a game, tap cards to play, and the page tracks health, damage, shields, weapon wear and cards left. Illustrated cards on deep teal and crimson tables. Also known as dungeon solitaire or a solitaire roguelike.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0f3436">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Card Games">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+/* Fixed palette in both themes: teal dungeon, crimson court, bone cards */
+:root{color-scheme:dark;--bg:#0f3436;--deep:#0a2527;--lift:#1b4a4c;--bone:#f6eedd;--ink:#1d1a22;--red:#b3172f;--hot:#ff8a66;--soft:#bfd6d2}
+:root[data-view=r]{--bg:#6d1027;--deep:#4a0819;--lift:#86203a;--hot:#ffc4a8;--soft:#f3cdd0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.4 "Alegreya Sans",Verdana,sans-serif;overflow-x:clip}
+h1,h2{font:600 34px/1.05 "Grenze Gotisch",Georgia,serif;margin:0}
+p{margin:0}button{font:700 16px/1.1 'Alegreya Sans',Verdana,sans-serif;min-height:44px;border:0;border-radius:8px;padding:6px 12px;background:var(--bone);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:disabled{background:var(--lift);color:var(--soft);cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.quiet{background:var(--lift);color:#fff}
+svg{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="H" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 15 2 11.500 2 7.800 2 5 4.200 3 6.800 3 9 3 11 4.200 12 6.200 13 4.200 15 3 17.200 3 19.800 3 22 5 22 7.800 22 11.500 19 15 12 21z"/></symbol>
+<symbol id="D" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500Q15 7 20.500 12 15 17 12 22.500 9 17 3.500 12 9 7 12 1.500z"/></symbol>
+<symbol id="S" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c6 5 9.500 8 9.500 12 0 2.800-2 4.500-4.500 4.500-1.500 0-2.900-.6-3.800-1.800.3 2.300 1.200 4 2.800 5.300H8c1.600-1.300 2.500-3 2.800-5.300-.9 1.200-2.300 1.800-3.800 1.800-2.500 0-4.500-1.700-4.500-4.500C2.500 10 6 7 12 2z"/></symbol>
+<symbol id="C" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a4.800 4.800 0 0 1 4.200 7.200 4.800 4.800 0 1 1-3 8C13.500 19.500 14.500 21 16 22H8c1.500-1 2.500-2.500 2.800-4.800a4.800 4.800 0 1 1-3-8A4.800 4.800 0 0 1 12 2z"/></symbol>
+</defs></svg>
+
+<style>
+#home{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+#home button{border-radius:0;color:#fff;text-align:left;padding:clamp(18px,4vw,56px);display:flex;flex-direction:column;justify-content:flex-end;gap:10px;font-weight:500;font-size:18px;line-height:1.35;position:relative;overflow:hidden;min-height:340px}
+#home button:focus-visible{outline-offset:-6px}
+#pick-s{background:#0f3436}#pick-r{background:#6d1027}
+#home h2{font-size:clamp(44px,8vw,84px)}
+#home .pic{flex:1;display:grid;place-items:center;min-height:130px}
+#home .pic svg{height:100%;max-height:42vh;width:100%}
+#home b{align-self:flex-start;background:var(--bone);color:var(--ink);border-radius:8px;padding:12px 20px}
+#home small{font-size:16px;opacity:.9}
+@media(max-width:600px){#home{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#home button{min-height:300px}#home .pic{min-height:110px}#home .pic svg{max-height:22vh}}
+</style>
+<main id="home">
+<button id="pick-s"><span class="pic" id="art-s"></span><h2>Scoundrel</h2><span>Crawl a 44-card dungeon, four cards at a time, on 20 health.</span><small id="rec-s"></small><b id="go-s">Play</b></button>
+<button id="pick-r"><span class="pic" id="art-r"></span><h2>Regicide</h2><span>Bring down twelve royals with a hand of eight and two Jesters.</span><small id="rec-r"></small><b id="go-r">Play</b></button>
+</main>
+
+<style>
+#game{max-width:1080px;margin:auto;padding:0 max(16px,2vw) 24px}
+header{display:flex;align-items:center;gap:8px;padding:8px 0}
+header h1{flex:1}@media(max-width:480px){header h1{font-size:25px}header{gap:6px}header button{padding:6px 10px}}
+header button{padding:6px 12px}
+#board{display:grid;gap:14px}
+.cols{display:grid;gap:18px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) 270px;align-items:start}}
+.main{display:grid;gap:14px}
+.bar{height:20px;border-radius:10px;background:var(--deep);overflow:hidden;display:flex}
+.bar i{background:var(--hot);transition:width .25s}.bar i+i{background:repeating-linear-gradient(45deg,#fff 0 4px,var(--hot) 4px 8px)}
+.big{font:800 40px/1 "Alegreya Sans",sans-serif}.of{font-weight:700;font-size:18px;color:var(--soft)}
+.vital{display:grid;gap:6px}.vital>div:first-child{display:flex;justify-content:space-between;align-items:end;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft)}.facts b{color:#fff;font-size:19px}
+.card{display:block;position:relative;width:100%;aspect-ratio:5/7;background:var(--bone);color:var(--ink);border-radius:9px;box-shadow:0 3px 0 rgba(0,0,0,.35);overflow:hidden;padding:0}
+.card.red{color:var(--red)}
+.card .r{position:absolute;left:7px;top:4px;font:800 clamp(22px,5vw,30px)/1 "Alegreya Sans",sans-serif;display:flex;align-items:center;gap:3px}
+.card .r svg{width:.7em;height:.7em}
+.card .a{position:absolute;inset:27% 8% 5%}.card .a svg{width:100%;height:100%}
+.card .pip{inset:36% 22% 12%}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:620px}
+.slot{display:grid;gap:6px;align-content:start}
+.slot button{padding:5px 2px;font-size:15px;width:100%}.slot button b{display:block;font-size:18px}
+.slot button.fatal b{font-size:15px}.slot button.fatal{background:#000;color:#fff;box-shadow:inset 0 0 0 2px var(--hot)}
+.gone{aspect-ratio:5/7;border:2px dashed var(--lift);border-radius:9px}
+.deal{animation:deal .25s ease-out}@keyframes deal{from{transform:translateY(-14px);opacity:0}}
+.hit{animation:hit .3s}@keyframes hit{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.say{min-height:24px;font-weight:700;font-size:18px}
+.gear{display:flex;gap:12px;align-items:center;background:var(--deep);border-radius:12px;padding:12px}
+.gear .card{width:62px;flex:none}.gear .card .r{font-size:20px}
+.slain{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:3px;background:var(--bone);color:var(--ink);border-radius:5px;padding:1px 6px;font-weight:800;font-size:16px}.chip.red{color:var(--red)}.chip svg{width:12px;height:12px}
+.side{display:grid;gap:14px;background:var(--deep);border-radius:12px;padding:14px}
+.side h3{margin:0 0 4px;font-size:18px;line-height:1.2}.suit{display:flex;gap:8px;align-items:baseline;padding:3px 0}.suit svg{width:16px;height:16px;flex:none;align-self:center}.suit span{flex:1;font-weight:700;overflow-wrap:anywhere}.suit em{font-style:normal;color:var(--soft)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}ol{margin:0;padding-left:22px;max-height:260px;overflow:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 auto}
+.foe{display:grid;grid-template-columns:clamp(104px,26vw,170px) minmax(0,1fr);gap:16px;align-items:center}
+.foe .card .r{font-size:30px}.foe .card .a{inset:17% 4% 0}
+.foe .vital+*{margin-top:10px}
+.foe .atk{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.foe .imm{display:flex;align-items:center;gap:6px;color:var(--soft)}.foe .imm svg{width:18px;height:18px}
+.march{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}.march span{text-align:center;font-weight:800;font-size:15px;background:var(--lift);border-radius:4px;padding:2px 0}.march .dead{background:var(--deep);color:var(--soft);text-decoration:line-through}.march .now{background:var(--bone);color:var(--ink)}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hand .card{aspect-ratio:1/1.12;transition:transform .12s}
+.hand .card[aria-pressed=true]{transform:translateY(-6px);box-shadow:0 0 0 4px var(--hot),0 8px 0 rgba(0,0,0,.35)}
+@media(min-width:640px){.hand{grid-template-columns:repeat(8,minmax(0,1fr))}.hand .card{aspect-ratio:5/7}}
+.dock{position:sticky;bottom:0;background:var(--deep);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:2}
+@media(min-width:640px){.dock{margin:0;border-radius:12px;position:static}}
+.dock p{min-height:46px;font-size:17px;line-height:1.35}
+.end{background:var(--bone);color:var(--ink);border-radius:12px;padding:18px;display:grid;gap:8px}.end button{background:var(--ink);color:#fff}.end .big{font-size:52px}
+dialog{border:0;border-radius:14px;background:var(--bone);color:var(--ink);max-width:560px;width:calc(100% - 32px);max-height:86%;padding:20px}dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog ul{padding-left:20px;margin:10px 0 16px}dialog li{margin:6px 0}dialog button{background:var(--ink);color:#fff}
+dialog label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}dialog input{width:22px;height:22px;accent-color:var(--red);flex:none}
+</style>
+<main id="game" hidden>
+<header><button id="back" class="quiet">Games</button><h1 id="name"></h1><button id="undo" class="quiet">Undo</button><button id="help" class="quiet">Rules</button></header>
+<div id="board"></div>
+</main>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<dialog id="dlg-s" aria-labelledby="t-s"><h2 id="t-s" tabindex="-1" autofocus style="outline:0">Scoundrel rules</h2><ul>
+<li>Each room has four cards. Deal with three; the fourth stays for the next room.</li>
+<li>You can avoid a whole room before touching it, sending all four to the bottom. Never two in a row.</li>
+<li>Clubs and spades are monsters. J, Q, K, A hit for 11, 12, 13, 14.</li>
+<li>Diamonds are weapons. Damage taken is the monster minus the weapon. Equipping a new one drops the old.</li>
+<li>After a kill, a weapon only works on monsters weaker than its last victim.</li>
+<li>Hearts heal, up to 20. Only the first one each room works.</li>
+<li>Clear the deck to score your remaining health. A last-card potion at full health adds its value. If you die, your score is minus the monsters still in the deck.</li>
+</ul><label><input type="checkbox" id="equal"> Weapons also work on an equal monster</label><form method="dialog"><button>Back to the game</button></form></dialog>
+
+<dialog id="dlg-r" aria-labelledby="t-r"><h2 id="t-r" tabindex="-1" autofocus style="outline:0">Solo Regicide rules</h2><ul>
+<li>Defeat four Jacks, then Queens, then Kings. Attack / health: 10/20, 15/30, 20/40.</li>
+<li>Play one card, an ace with one other card, or a set of the same number totaling 10 or less. All suits in the play use the full total.</li>
+<li>Hearts shuffle the discards and put that many under the deck. Diamonds draw. Clubs double damage. Spades lower this enemy's attack until it dies.</li>
+<li>A royal blocks the power of its own suit, but the damage still counts.</li>
+<li>If it survives, discard cards worth at least its attack. J, Q, K in hand are worth 10, 15, 20.</li>
+<li>Kill a royal exactly and it goes on top of your deck. After any kill you go again without being hit.</li>
+<li>Twice per game, before playing or before taking a hit, flip a Jester to discard your hand and draw eight.</li>
+<li>You can't yield. You lose if you can't cover a hit or have no card to play. Win with no flips for gold, one for silver, two for bronze.</li>
+</ul><form method="dialog"><button>Back to the game</button></form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), root=document.documentElement;
+const NAME={S:'spades',C:'clubs',H:'hearts',D:'diamonds'}, RN={1:'A',11:'J',12:'Q',13:'K',14:'A'};
+// A card is a string: suit + rank number. Scoundrel aces are 14, Regicide aces are 1.
+const su=c=>c[0], nu=c=>+c.slice(1), rk=c=>RN[nu(c)]||nu(c), red=c=>'HD'.includes(su(c));
+const say=c=>`${({A:'ace',J:'jack',Q:'queen',K:'king'})[rk(c)]||rk(c)} of ${NAME[su(c)]}`;
+const ico=s=>`<svg aria-hidden="true"><use href="#${s}"/></svg>`;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const chip=c=>`<span class="chip ${red(c)?'red':''}" role="img" aria-label="${say(c)}">${rk(c)}${ico(su(c))}</span>`;
+
+/* ---------- art ---------- */
+const eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+.8}" cy="${y+.8}" r="${r*.5}" fill="#1d1a22"/>`;
+function monster(n,s){
+  const a=s==='S'?'#39558a':'#7a3a63', b=s==='S'?'#263a63':'#552544';
+  let g;
+  if(n<5) g=`<path d="M8 52C6 30 16 18 30 18S54 30 52 52z" fill="${a}"/><path d="M34 18.500C48 21 54 33 52 52H40C46 40 43 26 34 18.500z" fill="${b}"/>${eye(23,35)}${eye(37,35)}<path d="M24 45q6 4 12 0" stroke="#fff" stroke-width="2.500" fill="none"/>`;
+  else if(n<8) g=`<path d="M30 24C22 10 10 12 2 18c4 2 5 6 4 12 5-2 8 0 10 5 4-2 7 0 8 4h12c1-4 4-6 8-4 2-5 5-7 10-5-1-6 0-10 4-12-8-6-20-4-28 6z" fill="${b}"/><path d="M20 18l5 6h10l5-6 1 18c0 8-5 12-11 12s-11-4-11-12z" fill="${a}"/>${eye(25,32)}${eye(35,32)}<path d="M26 40h8l-2 5-2-4-2 4z" fill="#fff"/>`;
+  else if(n<11) g=`<path d="M30 8C15 8 8 18 8 29c0 7 4 10 8 12v9h28v-9c4-2 8-5 8-12C52 18 45 8 30 8z" fill="#e2d3b4"/><path d="M36 8.500C47 11 52 19 52 29c0 7-4 10-8 12v9h-8V40c8-6 10-20 0-31.500z" fill="#c2ae88"/><circle cx="21" cy="29" r="6.500" fill="${b}"/><circle cx="39" cy="29" r="6.500" fill="${b}"/><circle cx="22" cy="30" r="2" fill="#ff8a66"/><circle cx="40" cy="30" r="2" fill="#ff8a66"/><path d="M30 34l-3 6h6zM23 44v6M30 44v6M37 44v6" fill="${b}" stroke="${b}" stroke-width="2"/>`;
+  else if(n<14) g=`<path d="M14 24C4 20 3 10 6 3c3 7 9 9 15 11zM46 24c10-4 11-14 8-21-3 7-9 9-15 11z" fill="#e2d3b4"/><path d="M30 12c12 0 19 8 19 20S42 56 30 56 11 44 11 32s7-20 19-20z" fill="${a}"/><path d="M34 12.500C44 14 49 21 49 32S44 54 34 55.500C45 44 45 24 34 12.500z" fill="${b}"/><path d="M16 23l11 5M44 23l-11 5" stroke="#1d1a22" stroke-width="3"/>${eye(23,31)}${eye(37,31)}<path d="M19 42h22c-2 7-6 9-11 9s-9-2-11-9z" fill="#1d1a22"/><path d="M21 42l3 5 2-5zM39 42l-3 5-2-5z" fill="#fff"/>${n>11?`<path d="M20 13l-1-11 6 5 5-7 5 7 6-5-1 11z" fill="${n===13?'#ffb63d':'#d7dde6'}"/>`:''}`;
+  else g=`<path d="M30 3l6 7 9-4 1 10 10 2-4 9 6 8-8 6 1 10-10-1-5 8-6-5-6 5-5-8-10 1 1-10-8-6 6-8-4-9 10-2 1-10 9 4z" fill="${b}"/><circle cx="30" cy="30" r="19" fill="${a}"/><circle cx="30" cy="24" r="9" fill="#fff"/><circle cx="30" cy="25" r="5" fill="#b3172f"/><circle cx="30" cy="25" r="2" fill="#1d1a22"/><path d="M15 36h30c-2 8-8 11-15 11s-13-3-15-11z" fill="#1d1a22"/><path d="M17 36l4 6 3-6 3 6 3-6 3 6 3-6 3 6 4-6z" fill="#fff"/>`;
+  return `<svg viewBox="0 0 60 60" aria-hidden="true">${g}</svg>`;
+}
+function sword(n){const L=14+n*2.600, t=44-L;
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(35 30 30)"><path d="M25 44V${t+5}l5-6v45z" fill="#c9d3dd"/><path d="M35 44V${t+5}l-5-6v45z" fill="#8d9bab"/><path d="M18 43h24v5H18z" fill="#b3172f"/><path d="M27.500 48h5v8h-5z" fill="#5a3526"/><circle cx="30" cy="57" r="3" fill="#ffb63d"/></g></svg>`}
+function flask(n){const y=48-n*2.200;
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><defs><clipPath id="f${n}"><path d="M25 10h10v12c10 4 14 11 14 18 0 10-8 15-19 15s-19-5-19-15c0-7 4-14 14-18z"/></clipPath></defs><g clip-path="url(#f${n})"><path d="M0 0h60v60H0z" fill="#dfe8e6"/><path d="M0 ${y}q15-4 30 0t30 0V60H0z" fill="#d3304a"/><path d="M38 0h22v60H34c14-12 14-26 4-36z" fill="#000" opacity=".13"/></g><path d="M23 5h14v7H23z" fill="#8a5a3c"/><circle cx="23" cy="44" r="2.500" fill="#fff" opacity=".7"/><path d="M18 34q2-5 6-7" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`}
+function royal(n,s){
+  const robe={S:'#39558a',C:'#4b6b4a',H:'#b3172f',D:'#c8622a'}[s], dark={S:'#263a63',C:'#33492f',H:'#7d0f21',D:'#93431a'}[s], hair={11:'#8a4b24',12:'#2b1a1a',13:'#b9b1a6'}[n];
+  return `<svg viewBox="0 0 60 66" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M2 66c1-15 12-21 28-21s27 6 28 21z" fill="${robe}"/><path d="M34 45c14 1 23 8 24 21H40c2-8 0-15-6-21z" fill="${dark}"/><path d="M14 49l16 12 16-12-5-5H19z" fill="#fff"/><path d="M20 49l10 8 10-8" fill="none" stroke="${dark}" stroke-width="2"/>
+  ${n===12?`<path d="M13 22c0-12 34-12 34 0l3 26H10z" fill="${hair}"/>`:`<path d="M15 22c0-11 30-11 30 0v14H15z" fill="${hair}"/>`}
+  <path d="M18 24h24v12c0 8-6 13-12 13s-12-5-12-13z" fill="#efc4a2"/><path d="M34 24h8v12c0 8-5 12-10 13 5-7 6-16 2-25z" fill="#d9a27e"/>
+  <path d="M21 29l6 1.500M39 29l-6 1.500" stroke="#1d1a22" stroke-width="2"/><circle cx="24.500" cy="33.500" r="1.800" fill="#1d1a22"/><circle cx="35.500" cy="33.500" r="1.800" fill="#1d1a22"/>
+  ${n===13?`<path d="M17 36c4 3 8 1 13 2 5-1 9 1 13-2 1 14-7 21-13 21S16 50 17 36z" fill="${hair}"/><path d="M26 43h8" stroke="#7d0f21" stroke-width="2.500"/>`:`<path d="M26 42q4 ${n===12?3:-2} 8 0" stroke="#7d0f21" stroke-width="2.500" fill="none"/>`}
+  ${n===11?`<path d="M12 22c2-10 10-13 20-13s15 5 16 13z" fill="${robe}"/><path d="M12 20h36v5H12z" fill="${dark}"/><path d="M41 18C42 8 48 3 56 2c0 9-5 15-14 18z" fill="#fff"/>`:
+  `<path d="M14 23L11 ${n===13?3:8}l10 8 9-${n===13?11:8} 9 ${n===13?11:8} 10-8-3 ${n===13?20:15}z" fill="#ffb63d"/><path d="M14 18.500h32V24H14z" fill="#d98a1c"/><circle cx="30" cy="21" r="2.600" fill="${robe}"/><circle cx="21" cy="21" r="1.600" fill="#fff"/><circle cx="39" cy="21" r="1.600" fill="#fff"/>`}</svg>`}
+const pip=c=>`<span class="a pip">${ico(su(c))}</span>`;
+const face=(c,art)=>`<span class="r">${rk(c)}${ico(su(c))}</span>${art}`;
+const sArt=c=>`<span class="a">${su(c)==='D'?sword(nu(c)):su(c)==='H'?flask(nu(c)):monster(nu(c),su(c))}</span>`;
+const rArt=c=>nu(c)>10?`<span class="a">${royal(nu(c),su(c))}</span>`:pip(c);
+
+/* ---------- saved data ---------- */
+let db={s:null,r:null,equal:false,stats:{s:{n:0,w:0,best:null},r:{n:0,w:0,best:null}}}, view='', past={s:[],r:[]}, sel=[], byValue=true, fresh=false;
+const load=d=>{if(d&&d.stats)db=d};
+try{load(JSON.parse(localStorage.getItem('two-solo-games')))}catch(e){}
+const save=()=>{try{localStorage.setItem('two-solo-games',JSON.stringify(db))}catch(e){}};
+const copy=o=>JSON.parse(JSON.stringify(o));
+function act(fn){const k=view;past[k].push(copy({g:db[k],st:db.stats[k]}));if(past[k].length>200)past[k].shift();const hp=db[k]&&db[k].hp;sel=[];fn();save();draw(db[k].hp<hp);$('live').textContent=db[k].log.at(-1)||''}
+function finish(S,k,win,score){S.over={win,score};const t=db.stats[k];t.n++;if(win)t.w++;if(t.best===null||score>t.best)t.best=score}
+
+/* ---------- Scoundrel ---------- */
+const mon=c=>'SC'.includes(su(c));
+function sNew(){const d=[];for(const s of 'SCHD')for(let n=2;n<=(s==='S'||s==='C'?14:10);n++)d.push(s+n);
+  db.s={deck:shuffle(d),room:[null,null,null,null],hp:20,weapon:null,slain:[],took:0,drank:false,avoided:false,last:null,log:[],over:null,turn:0};sDeal(db.s)}
+function sDeal(S){S.room=S.room.map(c=>c||S.deck.shift()||null);S.took=0;S.drank=false;S.turn++;fresh=true}
+const usable=(S,n)=>S.weapon&&(!S.slain.length||n<nu(S.slain.at(-1))||(db.equal&&n===nu(S.slain.at(-1))));
+function sTake(i,how){const S=db.s,c=S.room[i],n=nu(c);S.room[i]=null;S.took++;S.last=c;
+  if(how==='equip'){S.weapon=c;S.slain=[];S.log.push(`Equipped the ${rk(c)} of diamonds.`)}
+  else if(how==='drink'){if(S.drank)S.log.push(`Discarded a ${n} potion. Only one works per room.`);else{const b=S.hp;S.hp=Math.min(20,S.hp+n);S.drank=true;S.log.push(`Drank a ${n} potion, healed ${S.hp-b}.`)}}
+  else{const d=how==='weapon'?Math.max(0,n-nu(S.weapon)):n;S.hp=Math.max(0,S.hp-d);if(how==='weapon')S.slain.push(c);S.log.push(`Beat the ${say(c)} ${how==='weapon'?'with your weapon':'barehanded'}, took ${d}.`)}
+  if(S.hp<=0){S.log.push(`The ${say(c)} killed you.`);return finish(S,'s',false,-sum(S.deck.filter(mon).map(nu)))}
+  const left=S.room.filter(Boolean).length;
+  if(!left&&!S.deck.length){const bonus=S.hp===20&&su(c)==='H'?n:0;S.log.push('You cleared the dungeon.');return finish(S,'s',true,S.hp+bonus)}
+  if(S.took===3||!left){S.avoided=false;sDeal(S)}}
+const canAvoid=S=>!S.took&&!S.avoided&&S.deck.length>0;
+function sAvoid(){const S=db.s;S.deck.push(...S.room.filter(Boolean));S.room=[null,null,null,null];S.avoided=true;S.log.push('Avoided the room. Those four went to the bottom.');sDeal(S)}
+
+function sSlot(S,c,i){
+  if(!c)return `<div class="slot"><div class="gone"></div></div>`;
+  const n=nu(c),kind=mon(c)?'Monster':su(c)==='D'?'Weapon':'Potion';let b='';
+  const btn=(how,t,v,dmg)=>`<button id="b${i}${how}" data-do="${how}" data-i="${i}" class="${dmg>=S.hp?'fatal':''}" aria-label="${t}, ${say(c)}${dmg!==undefined?`, take ${dmg} damage${dmg>=S.hp?', fatal':''}`:''}">${t}<b>${dmg>=S.hp?'Fatal ':''}${v}</b></button>`;
+  if(!S.over){
+    if(kind==='Monster'){const w=S.weapon?Math.max(0,n-nu(S.weapon)):0;
+      if(usable(S,n))b+=btn('weapon','Weapon',w?'−'+w:'0',w);
+      else if(S.weapon)b+=`<button disabled>Weapon<b>${db.equal?'≤':'<'} ${rk(S.slain.at(-1))} only</b></button>`;
+      b+=btn('bare','Fists','−'+n,n)}
+    else if(kind==='Weapon')b=btn('equip','Equip',n);
+    else b=S.drank?btn('drink','Discard','no heal'):btn('drink','Drink','+'+Math.min(n,20-S.hp))}
+  return `<div class="slot"><div class="card ${red(c)?'red':''} ${fresh?'deal':''}" role="img" aria-label="${kind}, ${say(c)}">${face(c,sArt(c))}</div>${b}</div>`}
+
+const suits=(cards,unit)=>[...'SCDH'].map(s=>{const a=cards.filter(c=>su(c)===s).sort((x,y)=>nu(x)-nu(y));return `<div class="suit"><span role="img" style="flex:none" aria-label="${NAME[s]}">${ico(s)}</span><span>${a.map(rk).join(' ')||'none'}</span><em>${unit(a)}</em></div>`}).join('');
+const history=S=>`<details id="log"><summary>Move history</summary><ol reversed>${S.log.slice().reverse().map(x=>`<li>${x}</li>`).join('')}</ol></details>`;
+
+function sDraw(hurt){const S=db.s,D=S.deck,ms=D.filter(mon),left=S.deck.length?Math.max(0,3-S.took):S.room.filter(Boolean).length,o=S.over,last=S.slain.at(-1);
+  return `<div class="cols"><div class="main">
+  <div class="vital ${hurt?'hit':''}"><div><span><span class="big">${S.hp}</span> <span class="of">/ 20 health</span></span><span class="of">${D.length} cards left in deck</span></div><div class="bar" aria-hidden="true"><i style="width:${S.hp*5}%"></i></div></div>
+  ${o?`<div class="end"><h2>${o.win?'Dungeon cleared':'You died'}</h2><p><span class="big">${o.score}</span> points</p><p>${o.win?(o.score>20?'Full health plus your last potion.':'Your remaining health.'):'Minus the monsters still in the deck.'}</p><button id="new">New game</button></div>`:''}
+  <p class="say">${S.log.at(-1)||'Deal with three of these four cards.'}</p>
+  <div class="row4">${S.room.map((c,i)=>sSlot(S,c,i)).join('')}</div>
+  ${o?'':`<div class="facts"><span>Room ${S.turn}: deal with <b>${left}</b> more</span><span>Potion: <b>${S.drank?'used':'ready'}</b></span></div>
+  <div class="acts"><button id="avoid" class="quiet" ${canAvoid(S)?'':'disabled'}>${S.avoided?'Can’t avoid twice in a row':S.took?'Room already entered':!D.length?'Last room':'Avoid this room'}</button></div>`}
+  <div class="gear">${S.weapon?`<div class="card red" role="img" aria-label="Weapon, ${say(S.weapon)}">${face(S.weapon,sArt(S.weapon))}</div><div><b>${nu(S.weapon)} weapon</b><p>${last?`Works on monsters ${db.equal?'up to':'below'} ${rk(last)}${nu(last)>10?` (${nu(last)})`:''}`:'Unused, works on anything'}</p><div class="slain">${S.slain.map(chip).join('')}</div></div>`:'<p>No weapon. You’re fighting barehanded.</p>'}</div>
+  </div><aside class="side"><div><h3>Still in the deck</h3>${suits(D,a=>`total ${sum(a.map(nu))}`)}</div>
+  <div class="facts"><span>Monster damage left <b>${sum(ms.map(nu))}</b></span><span>Healing left <b>${sum(D.filter(c=>su(c)==='H').map(nu))}</b></span></div>
+  ${history(S)}${o?'':'<button id="new" class="quiet">New game</button>'}</aside></div>`}
+
+/* ---------- Regicide ---------- */
+const ATK={11:10,12:15,13:20}, HP={11:20,12:30,13:40}, val=c=>ATK[nu(c)]||nu(c);
+function rNew(){const t=[];for(const s of 'SCHD')for(let n=1;n<=10;n++)t.push(s+n);
+  const castle=[11,12,13].flatMap(n=>shuffle([...'SCHD'].map(s=>s+n)));shuffle(t);
+  db.r={castle,i:0,tavern:t.splice(8),hand:t,discard:[],played:[],dmg:0,shield:0,jest:2,phase:'play',log:[],over:null,exact:0}}
+const foe=S=>S.castle[S.i], atk=S=>Math.max(0,ATK[nu(foe(S))]-S.shield);
+function legal(cs){if(cs.length<2)return cs.length===1;const a=cs.filter(c=>nu(c)===1).length;
+  if(a)return cs.length===2;return cs.every(c=>nu(c)===nu(cs[0]))&&sum(cs.map(val))<=10}
+function peek(S,cs){const total=sum(cs.map(val)),f=foe(S),on=s=>cs.some(c=>su(c)===s)&&su(f)!==s;
+  const dmg=on('C')?total*2:total,left=HP[nu(f)]-S.dmg-dmg,heal=on('H')?Math.min(total,S.discard.length):0;
+  const draw=on('D')?Math.min(total,8-(S.hand.length-cs.length),S.tavern.length+heal):0,sh=on('S')?total:0;
+  return {total,dmg,left,heal,draw,sh,on,hit:Math.max(0,atk(S)-sh),blocked:cs.some(c=>su(c)===su(f))}}
+function rCheck(S){const stuck=S.phase==='hit'?sum(S.hand.map(val))<atk(S):!S.hand.length;
+  if(stuck&&!S.jest&&!S.over){S.log.push(S.phase==='hit'?`You can’t cover ${atk(S)} damage.`:'You have no card to play.');finish(S,'r',false,S.i)}}
+function rPlay(cs){const S=db.r,p=peek(S,cs),f=foe(S);S.hand=S.hand.filter(c=>!cs.includes(c));
+  if(p.heal){shuffle(S.discard);S.tavern.push(...S.discard.splice(0,p.heal))}
+  if(p.draw)S.hand.push(...S.tavern.splice(0,p.draw));
+  S.shield+=p.sh;S.dmg+=p.dmg;S.played.push(...cs);
+  let m=`Played ${cs.map(say).join(' and ')}: ${p.dmg} damage`;if(p.heal)m+=`, ${p.heal} back under the deck`;if(p.draw)m+=`, drew ${p.draw}`;if(p.sh)m+=`, attack cut by ${p.sh}`;S.log.push(m+'.');
+  if(p.left<=0){S.discard.push(...S.played);if(p.left===0){S.tavern.unshift(f);S.exact++}else S.discard.push(f);
+    S.log.push(`Defeated the ${say(f)}${p.left===0?' exactly. It’s on top of your deck':''}.`);
+    S.played=[];S.dmg=0;S.shield=0;S.i++;S.phase='play';
+    if(S.i===12)return finish(S,'r',true,12)}
+  else S.phase=atk(S)?'hit':'play';
+  rCheck(S)}
+function rPay(cs){const S=db.r;S.hand=S.hand.filter(c=>!cs.includes(c));S.discard.push(...cs);S.log.push(`Discarded ${sum(cs.map(val))} to cover ${atk(S)} damage.`);S.phase='play';rCheck(S)}
+function rFlip(){const S=db.r;S.jest--;S.discard.push(...S.hand);S.hand=S.tavern.splice(0,8);S.log.push(`Flipped a Jester and drew ${S.hand.length} new cards.`);rCheck(S)}
+function cheapest(S){const h=S.hand,need=atk(S);let best=null,bs=1e9;for(let m=1;m<1<<h.length;m++){const cs=h.filter((_,i)=>m>>i&1),t=sum(cs.map(val));if(t>=need&&(t<bs||(t===bs&&cs.length<best.length))){bs=t;best=cs}}return best||[]}
+function tap(c){const S=db.r;if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(S.phase==='hit'||legal([...sel,c]))sel=[...sel,c];else sel=[c];draw()}
+
+function rDock(S){const f=foe(S),flip=`<button id="flip" class="quiet" ${S.jest?'':'disabled'}>Flip Jester (${S.jest} left)</button>`;
+  if(S.phase==='hit'){const a=atk(S),t=sum(sel.map(val)),h=sum(S.hand.map(val)),ok=t>=a;
+    const m=h<a?`<b>Your hand is only worth ${h}.</b> Flip a Jester to survive a hit of ${a}.`:`<b>Take ${a} damage.</b> Pick cards worth at least ${a}. Selected: <b>${t}</b>${ok&&t>a?`, ${t-a} over`:''}`;
+    return `<p>${m}</p><div class="acts"><button id="pay" ${ok?'':'disabled'}>${ok?'Discard '+t:`Need ${a-t} more`}</button><button id="auto" class="quiet" ${h<a?'disabled':''}>Pick cheapest</button>${flip}</div>`}
+  let m=S.hand.length?'<b>Your turn.</b> Tap a card to see what it does. Pair an ace, or match low numbers.':'<b>No cards left.</b> Flip a Jester to draw eight.';
+  if(sel.length){const p=peek(S,sel),x=[`<b>${p.dmg} damage</b>`];if(p.sh)x.push(`attack −${p.sh}`);if(p.draw||p.on('D'))x.push(`draw ${p.draw}`);if(p.heal||p.on('H'))x.push(`${p.heal} back to deck`);if(p.blocked)x.push(`${NAME[su(f)]} power blocked`);
+    m=x.join(', ')+'.<br>'+(p.left===0?'<b>Exact kill.</b> It joins your deck.':p.left<0?`<b>Kills it</b>, ${-p.left} over.`:`Leaves ${p.left} health. You then take <b>${p.hit}</b>.`)}
+  return `<p>${m}</p><div class="acts"><button id="play" ${sel.length?'':'disabled'}>${sel.length>1?`Play ${sel.length} cards`:'Play card'}</button>${flip}</div>`}
+
+function rDraw(){const S=db.r,o=S.over,f=S.castle[Math.min(S.i,11)],mx=HP[nu(f)],left=Math.max(0,mx-S.dmg),p=!o&&S.phase==='play'&&sel.length?peek(S,sel):null,hurt=p?Math.min(left,p.dmg):0;
+  const order='SCHD';S.hand.sort((a,b)=>byValue?val(a)-val(b)||order.indexOf(su(a))-order.indexOf(su(b)):order.indexOf(su(a))-order.indexOf(su(b))||val(a)-val(b));
+  const medal=['Bronze','Silver','Gold'][S.jest];
+  return `<div class="cols"><div class="main">
+  <div class="march" role="img" aria-label="${S.i} of 12 royals defeated">${S.castle.map((c,i)=>`<span class="${i<S.i?'dead':i===S.i?'now':''}">${rk(c)}</span>`).join('')}</div>
+  ${o?`<div class="end"><h2>${o.win?medal+' victory':'The crown holds'}</h2><p><span class="big">${S.i}</span> of 12 royals defeated</p><p>${S.log.at(-1)}</p><button id="new">New game</button></div>`:''}
+  ${o&&o.win?'':`<div class="foe"><div class="card ${red(f)?'red':''}" role="img" aria-label="Enemy, ${say(f)}">${face(f,rArt(f))}</div><div>
+   <div class="vital"><div><span><span class="big">${left}</span> <span class="of">/ ${mx} health</span></span></div><div class="bar" aria-hidden="true"><i style="width:${(left-hurt)/mx*100}%"></i><i style="width:${hurt/mx*100}%"></i></div></div>
+   <div class="atk"><span class="big">${atk(S)}</span><span class="of">attack${S.shield?` (${ATK[nu(f)]} − ${S.shield} shield)`:''}</span></div>
+   <div class="imm">${ico(su(f))} Blocks ${NAME[su(f)]} power</div></div></div>`}
+  ${o?'':`<p class="say">${S.log.at(-1)||'The first Jack steps up.'}</p>`}
+  <div class="facts"><span>Deck <b>${S.tavern.length}</b></span><span>Discard <b>${S.discard.length}</b></span><span>Hand <b>${S.hand.length}/8</b></span><span>Hand worth <b>${sum(S.hand.map(val))}</b></span></div>
+  <div class="hand">${S.hand.map(c=>`<button class="card ${red(c)?'red':''}" id="c${c}" data-c="${c}" aria-pressed="${sel.includes(c)}" ${o?'disabled style="background:var(--bone);color:inherit"':''} aria-label="${say(c)}, worth ${val(c)}">${face(c,rArt(c))}</button>`).join('')}</div>
+  ${o?'':`<div class="dock">${rDock(S)}</div>`}
+  </div><aside class="side"><div><h3>In the Tavern deck</h3>${suits(S.tavern,a=>a.length)}</div>
+  <div><h3>In the discard pile</h3>${suits(S.discard,a=>a.length)}</div>
+  ${S.played.length?`<div><h3>Played on this royal</h3><div class="slain">${S.played.map(chip).join('')}</div></div>`:''}
+  <button id="sort" class="quiet">Sort hand by ${byValue?'suit':'value'}</button>
+  ${history(S)}${o?'':'<button id="new" class="quiet">New game</button>'}</aside></div>`}
+
+/* ---------- page ---------- */
+function draw(hurt){
+  root.dataset.view=view;$('home').hidden=!!view;$('game').hidden=!view;
+  if(!view){for(const k of 'sr'){const t=db.stats[k];$('rec-'+k).textContent=t.n?`Won ${t.w} of ${t.n}. Best: ${t.best}${k==='r'?' of 12 royals':' points'}`:'';$('go-'+k).textContent=db[k]&&!db[k].over?'Continue':'Play'}return}
+  if(!db[view]){view==='s'?sNew():rNew();save()}
+  const id=document.activeElement&&document.activeElement.id,open=$('log')&&$('log').open;
+  $('name').textContent=view==='s'?'Scoundrel':'Regicide';$('undo').disabled=!past[view].length;
+  $('board').innerHTML=view==='s'?sDraw(hurt):rDraw();fresh=false;
+  if(open)$('log').open=true;
+  if(id&&$(id)&&document.activeElement!==$(id))$(id).focus({preventScroll:true})}
+function go(v){view=v;sel=[];draw();scrollTo(0,0);const h=v==='s'?'#scoundrel':v==='r'?'#regicide':'#games';if(location.hash!==h)location.hash=h}
+const route=()=>{const v={'#scoundrel':'s','#regicide':'r'}[location.hash]||'';if(v!==view){view=v;sel=[];draw()}};
+addEventListener('hashchange',route);
+$('pick-s').onclick=()=>go('s');$('pick-r').onclick=()=>go('r');$('back').onclick=()=>go('');
+$('help').onclick=()=>{$('equal').checked=db.equal;$('dlg-'+view).showModal()};
+$('equal').onchange=e=>{db.equal=e.target.checked;save();draw()};
+$('undo').onclick=()=>{const p=past[view].pop();if(!p)return;db[view]=p.g;db.stats[view]=p.st;sel=[];save();draw()};
+$('board').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const S=db[view];
+  if(b.dataset.c)return tap(b.dataset.c);
+  if(b.dataset.do)return act(()=>sTake(+b.dataset.i,b.dataset.do));
+  const pick=sel.slice();
+  ({new:()=>{act(view==='s'?sNew:rNew);scrollTo(0,0)},avoid:()=>act(sAvoid),play:()=>act(()=>rPlay(pick)),pay:()=>act(()=>rPay(pick)),flip:()=>act(rFlip),auto:()=>{sel=cheapest(S);draw()},sort:()=>{byValue=!byValue;draw()}})[b.id]?.()};
+$('art-s').innerHTML=`<svg viewBox="0 0 150 70" aria-hidden="true"><g transform="translate(0 14) scale(.9)">${monster(3,'C')}</g><g transform="translate(46 0) scale(1.150)">${monster(14,'S')}</g><g transform="translate(100 14) scale(.9)">${monster(9,'C')}</g></svg>`.replace(/<svg viewBox="0 0 60 60"/g,'<svg width="60" height="60" viewBox="0 0 60 60"');
+$('art-r').innerHTML=`<svg viewBox="0 0 150 76" aria-hidden="true"><g transform="translate(0 16) scale(.9)">${royal(11,'S')}</g><g transform="translate(96 16) scale(.9)">${royal(12,'D')}</g><g transform="translate(42 0) scale(1.150)">${royal(13,'H')}</g></svg>`.replace(/<svg viewBox="0 0 60 66"/g,'<svg width="60" height="66" viewBox="0 0 60 66"');
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({db,view}));
+const start=d=>{if(d?.db){load(d.db);view=d.view||''}else view={'#scoundrel':'s','#regicide':'r'}[location.hash]||'';draw()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
