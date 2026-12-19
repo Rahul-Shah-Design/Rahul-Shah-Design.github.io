@@ -34,7 +34,7 @@ svg{display:block}[hidden]{display:none!important}
 </defs></svg>
 
 <style>
-#home{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+#home{min-height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
 #home button{border-radius:0;color:#fff;text-align:left;padding:clamp(18px,4vw,56px);display:flex;flex-direction:column;justify-content:flex-end;gap:10px;font-weight:500;font-size:18px;line-height:1.35;position:relative;overflow:hidden;min-height:340px}
 #home button:focus-visible{outline-offset:-6px}
 #pick-s{background:#0f3436}#pick-r{background:#6d1027}
@@ -42,12 +42,14 @@ svg{display:block}[hidden]{display:none!important}
 #home .pic{flex:1;display:grid;place-items:center;min-height:130px}
 #home .pic svg{height:100%;max-height:42vh;width:100%}
 #home b{align-self:flex-start;background:var(--bone);color:var(--ink);border-radius:8px;padding:12px 20px}
+#track{grid-column:1/-1;background:#f6eedd;color:#1d1a22;font-weight:700;padding:14px 18px;text-align:center}
 #home small{font-size:16px;opacity:.9}
-@media(max-width:600px){#home{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#home button{min-height:300px}#home .pic{min-height:110px}#home .pic svg{max-height:22vh}}
+@media(max-width:600px){#home{grid-template-columns:1fr;grid-template-rows:auto 1fr 1fr}#track{order:-1}#home button{min-height:300px}#home .pic{min-height:110px}#home .pic svg{max-height:22vh}}
 </style>
 <main id="home">
 <button id="pick-s"><span class="pic" id="art-s"></span><h2>Scoundrel</h2><span>Crawl a 44-card dungeon, four cards at a time, on 20 health.</span><small id="rec-s"></small><b id="go-s">Play</b></button>
 <button id="pick-r"><span class="pic" id="art-r"></span><h2>Regicide</h2><span>Bring down twelve royals with a hand of eight and two Jesters.</span><small id="rec-r"></small><b id="go-r">Play</b></button>
+<a id="track" href="tracker.html">Playing Regicide in person? Open the boss tracker</a>
 </main>
 
 <style>
