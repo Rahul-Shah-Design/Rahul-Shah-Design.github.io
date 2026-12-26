@@ -56,6 +56,10 @@ If a page or résumé gains a new fact, add it here. Anything not listed: ask Ra
 6. **Accessibility and cross-platform.** Led the migration of Encourage to React and React
    Native, layouts that hold up on school-issued devices, to WCAG 2.1 AA.
 
+7. **Repeatable AI workflow** (OpenSesame; awaiting Rahul's review). This site: a Claude Skill
+   (`tailor-portfolio`) holds the facts, writing rules and accessibility conventions, and scripts
+   in `tools/` check the résumé and previews. His own site only, not a workflow at Encoura.
+
 ## Corrections Rahul has already made (don't reintroduce)
 
 - **Don't rewrite his résumé per company.** Copy the base résumé's wording and change only the link and any line a correction above requires, as close to his sentence as possible. Rewritten summaries, merged bullets and colon-led bullets ("X: it does Y") read as AI to him (Wikimedia, Dec 2026).
