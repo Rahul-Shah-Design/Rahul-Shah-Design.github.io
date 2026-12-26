@@ -96,6 +96,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .march{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}.march span{text-align:center;font-weight:800;font-size:15px;background:var(--lift);border-radius:4px;padding:2px 0}.march .dead{background:var(--deep);color:var(--soft);text-decoration:line-through}.march .now{background:var(--bone);color:var(--ink)}
 .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .hand .card{aspect-ratio:1/1.12;transition:transform .12s}
+.hand .card:disabled{background:var(--bone);color:var(--ink)}.hand .card.red:disabled{color:var(--red)}
 .hand .card[aria-pressed=true]{transform:translateY(-6px);box-shadow:0 0 0 4px var(--hot),0 8px 0 rgba(0,0,0,.35)}
 @media(min-width:640px){.hand{grid-template-columns:repeat(8,minmax(0,1fr))}.hand .card{aspect-ratio:5/7}}
 .dock{position:sticky;bottom:0;background:var(--deep);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:2}
@@ -105,6 +106,44 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 dialog{border:0;border-radius:14px;background:var(--bone);color:var(--ink);max-width:560px;width:calc(100% - 32px);max-height:86%;padding:20px}dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog ul{padding-left:20px;margin:10px 0 16px}dialog li{margin:6px 0}dialog button{background:var(--ink);color:#fff}
 dialog label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}dialog input{width:22px;height:22px;accent-color:var(--red);flex:none}
+</style>
+<style>
+/* Phones held sideways: everything needed for a turn fits one screen, the rest scrolls below */
+@media (orientation:landscape) and (max-height:500px){
+#home{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr)}
+#home button{min-height:0;padding:10px 20px 14px;gap:6px;font-size:16px}
+#home h2{font-size:38px}#home .pic{min-height:70px}#home .pic svg{max-height:32vh}
+#home b{padding:12px 24px}#home small{font-size:15px}
+#track{order:-1;padding:11px 16px}
+header{padding:4px 0}header h1{font-size:25px}
+.cols{grid-template-columns:minmax(0,1fr);gap:12px}
+.main{gap:8px;align-items:start}
+.big{font-size:32px}.of{font-size:16px}.bar{height:12px}.vital{gap:4px}
+.say{font-size:16px;line-height:1.25;min-height:0}
+.facts{gap:0 14px;font-size:15px}.facts b{font-size:16px}
+.side{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:start}
+.end{padding:12px 14px;gap:4px}.end .big{font-size:36px}.end h2{font-size:28px}
+/* Scoundrel: cards left, status right */
+[data-view=s] .main{grid-template-columns:minmax(0,1fr) minmax(220px,34%);grid-template-rows:repeat(5,auto) 1fr;column-gap:16px}
+[data-view=s] .main>*{grid-column:2}
+[data-view=s] .main>.row4{grid-column:1;grid-row:1/span 6;max-width:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-view=s] .slot .card,[data-view=s] .gone{aspect-ratio:auto;height:clamp(120px,calc(100vh - 172px),230px)}
+[data-view=s] .main{row-gap:6px}[data-view=s] .vital .of{font-size:15px}[data-view=s] .vital span:first-child{white-space:nowrap}[data-view=s] .vital .of:last-child{text-align:right}[data-view=s] .vital>div:first-child{gap:6px;line-height:1.1}[data-view=s] .say{font-size:15px}
+.slot button{min-height:44px;padding:3px 2px}.slot button b{font-size:17px}
+.gear{padding:8px;gap:10px;font-size:15px;line-height:1.25}.gear .card{width:40px}.gear .card .r{font-size:16px;left:4px}.slain{margin-top:3px;gap:3px}.gear .chip{font-size:14px;padding:0 4px}
+/* Regicide: royal left, play panel right, hand along the bottom */
+[data-view=r] .main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:14px}
+.march{grid-column:1/-1;grid-row:1}.march span{padding:0;font-size:14px}
+.foe{grid-column:1;grid-row:2;grid-template-columns:82px minmax(0,1fr);gap:12px}.foe .vital+*{margin-top:4px}
+.dock,[data-view=r] .end{grid-column:2;grid-row:2}[data-view=r] .end:not(:has(~.foe)){grid-column:1/-1}
+.dock{position:static;margin:0;padding:10px 12px;border-radius:12px}.dock p{font-size:16px;line-height:1.3;min-height:42px}
+.dock .acts{gap:6px}.dock .acts button{padding:4px 6px;font-size:15px}
+[data-view=r] .say{grid-column:1;grid-row:3}[data-view=r] .facts{grid-column:2;grid-row:3}
+.hand{grid-column:1/-1;grid-row:4;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;padding-top:4px}
+.hand .card{aspect-ratio:auto;height:clamp(70px,calc(100vh - 262px),130px)}.hand .card .r{font-size:24px}
+.hand .card[aria-pressed=true]{transform:translateY(-4px)}
+dialog{max-width:680px;max-height:92%;padding:16px 20px}
+}
 </style>
 <main id="game" hidden>
 <header><button id="back" class="quiet">Games</button><h1 id="name"></h1><button id="undo" class="quiet">Undo</button><button id="help" class="quiet">Rules</button></header>
@@ -281,7 +320,7 @@ function rDraw(){const S=db.r,o=S.over,f=S.castle[Math.min(S.i,11)],mx=HP[nu(f)]
    <div class="imm">${ico(su(f))} Blocks ${NAME[su(f)]} power</div></div></div>`}
   ${o?'':`<p class="say">${S.log.at(-1)||'The first Jack steps up.'}</p>`}
   <div class="facts"><span>Deck <b>${S.tavern.length}</b></span><span>Discard <b>${S.discard.length}</b></span><span>Hand <b>${S.hand.length}/8</b></span><span>Hand worth <b>${sum(S.hand.map(val))}</b></span></div>
-  <div class="hand">${S.hand.map(c=>`<button class="card ${red(c)?'red':''}" id="c${c}" data-c="${c}" aria-pressed="${sel.includes(c)}" ${o?'disabled style="background:var(--bone);color:inherit"':''} aria-label="${say(c)}, worth ${val(c)}">${face(c,rArt(c))}</button>`).join('')}</div>
+  <div class="hand">${S.hand.map(c=>`<button class="card ${red(c)?'red':''}" id="c${c}" data-c="${c}" aria-pressed="${sel.includes(c)}" ${o?'disabled':''} aria-label="${say(c)}, worth ${val(c)}">${face(c,rArt(c))}</button>`).join('')}</div>
   ${o?'':`<div class="dock">${rDock(S)}</div>`}
   </div><aside class="side"><div><h3>In the Tavern deck</h3>${suits(S.tavern,a=>a.length)}</div>
   <div><h3>In the discard pile</h3>${suits(S.discard,a=>a.length)}</div>

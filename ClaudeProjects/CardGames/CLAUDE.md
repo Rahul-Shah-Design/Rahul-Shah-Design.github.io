@@ -6,6 +6,8 @@ Two solo card games in one page: Scoundrel (Zach Gage and Kurt Bieg) and solo Re
 - A card is a string, suit letter plus rank number (`S11`). Aces are 14 in Scoundrel, 1 in Regicide.
 - `db.s` and `db.r` hold each game's state as plain JSON; `act()` snapshots it for undo, runs a
   move, saves and redraws. Scoundrel functions start with `s`, Regicide's with `r`.
+- Phones held sideways get their own layout from one `(orientation:landscape) and (max-height:500px)`
+  block in each page. A whole turn must fit 667x331 (small iPhone, Safari bars showing) without scrolling.
 - Saved in localStorage under `two-solo-games`.
 - `manifest.json` and the `icon-*.png` files let it be added to a phone's home screen.
 - `tracker.html` is a separate boss tracker for playing Regicide in person (health, attack, blocked suit,

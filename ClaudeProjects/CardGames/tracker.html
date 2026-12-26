@@ -44,6 +44,19 @@ header{display:flex;align-items:center;gap:6px;padding:8px 0 0}header h1{flex:1;
 details{background:var(--deep);border-radius:12px;padding:0 14px}summary{min-height:46px;display:flex;align-items:center;font-weight:700;cursor:pointer}details ul{margin:0 0 14px;padding-left:20px}li{margin:5px 0}
 label{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:700}select{font:700 16px "Alegreya Sans",Verdana,sans-serif;min-height:44px;border-radius:8px;border:0;padding:0 10px;background:var(--bone);color:var(--ink);margin-left:auto;max-width:60%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.grp{display:contents}
+/* Phones held sideways: boss, Joker and turns left, health and attack right */
+@media (orientation:landscape) and (max-height:500px){
+main{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto 1fr;gap:8px 14px;padding-bottom:16px}
+header,#march,#pw,#new{grid-column:1/-1}header{padding-top:4px}#march span{min-height:20px;font-size:14px}
+.grp{display:grid;gap:8px;align-content:start}.a{grid-column:1;grid-row:3}.b{grid-column:2;grid-row:3/span 2}.c{grid-column:1;grid-row:4}
+main:has(#hs[hidden]) .a{grid-column:1/-1}main:has(#hs[hidden]) :is(.b,.c){display:none}
+#boss{grid-template-columns:72px minmax(0,1fr);gap:12px}#card b{font-size:20px;left:5px}#card b svg{width:14px;height:14px}h2{font-size:26px}#block{font-size:16px;line-height:1.25;margin-top:3px}
+.stat{padding:8px 12px;gap:6px}.num{font-size:36px}.bar{height:10px}.steps button{min-height:46px}
+main:has(#dead:not([hidden])) #boss{grid-template-columns:44px minmax(0,1fr)}main:has(#dead:not([hidden])) :is(#block,#card b){display:none}
+#dead{padding:10px 12px;gap:6px;line-height:1.25}#round h3{font-size:15px}.gone{margin-top:3px}.gone button{min-height:46px;padding:3px 2px;gap:1px;font-size:14px;line-height:1}.gone svg{width:17px;height:17px}
+.powers{grid-template-columns:repeat(4,minmax(0,1fr))}details{align-self:start}
+}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="H" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 15 2 11.500 2 7.800 2 5 4.200 3 6.800 3 9 3 11 4.200 12 6.200 13 4.200 15 3 17.200 3 19.800 3 22 5 22 7.800 22 11.500 19 15 12 21z"/></symbol>
@@ -54,13 +67,15 @@ label{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:700}s
 <main>
 <header><a class="btn quiet" href="./">Games</a><h1>Boss tracker</h1><button id="undo" class="quiet">Undo</button></header>
 <div id="march" role="img"></div>
-<section id="boss" aria-labelledby="name"><div id="card" aria-hidden="true"></div><div><h2 id="name"></h2><p id="block"></p></div></section>
+<div class="grp a"><section id="boss" aria-labelledby="name"><div id="card" aria-hidden="true"></div><div><h2 id="name"></h2><p id="block"></p></div></section>
 <section id="dead" aria-live="polite" hidden><h2 id="dt"></h2><p id="dp"></p><button id="next"></button></section>
-<section class="stat" id="hs" aria-labelledby="hl"><div class="top"><h3 id="hl">Health</h3><span class="delta" id="hd"></span><span class="num" id="hp"></span><span class="of" id="hm"></span></div><div class="bar" aria-hidden="true"><i id="hb"></i></div><div class="steps" id="hbtn"></div></section>
+</div>
+<div class="grp b"><section class="stat" id="hs" aria-labelledby="hl"><div class="top"><h3 id="hl">Health</h3><span class="delta" id="hd"></span><span class="num" id="hp"></span><span class="of" id="hm"></span></div><div class="bar" aria-hidden="true"><i id="hb"></i></div><div class="steps" id="hbtn"></div></section>
 <section class="stat" id="as" aria-labelledby="al"><div class="top"><h3 id="al">Attack</h3><span class="delta" id="ad"></span><span class="num" id="atk"></span><span class="of" id="am"></span></div><div class="steps" id="abtn"></div></section>
-<button id="joker"></button>
-<section id="round" aria-labelledby="rl"><h3 id="rl">Who’s gone this round</h3><div class="gone" id="gone"></div></section>
-<section aria-labelledby="pl"><h3 id="pl" style="margin-bottom:6px">Suit powers against this boss</h3><div class="powers" id="powers"></div></section>
+</div>
+<div class="grp c"><button id="joker"></button>
+<section id="round" aria-labelledby="rl"><h3 id="rl">Who’s gone this round</h3><div class="gone" id="gone"></div></section></div>
+<section id="pw" aria-labelledby="pl"><h3 id="pl" style="margin-bottom:6px">Suit powers against this boss</h3><div class="powers" id="powers"></div></section>
 <details><summary>Turn reminders</summary><ul id="rules"></ul></details>
 <details id="setup"><summary>Setup</summary>
 <label for="mode">Game<select id="mode"><option value="suit">One suit each</option><option value="reg">Regular Regicide</option></select></label>
