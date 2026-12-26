@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Spectrum Dial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: party game, warm and loud, readable from across a couch
+   IDEA: a tabletop dial housing with a sliding shutter
+   PICTURE: the half-circle dial itself, filling most of the screen
+   COLOUR and TYPE: deep plum housing, cream face, sunset bands, mint shutter; Fredoka
+   LAYOUT: landscape only — dial left with spectrum ends beneath it, button column right */
+:root{--bg:#2a1838;--bg2:#3a2250;--face:#f6ecd9;--ink:#2a1838;--b2:#f4c04e;--b3:#ef8a3c;--b4:#d6453f;--cover:#2f9c8f;--cover2:#257f75;--needle:#2a1838;--knob:#d6453f;--btn:#f6ecd9;--light:#fff7ea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+body{font:600 16px/1.2 Fredoka,system-ui,sans-serif;color:var(--light);touch-action:none;user-select:none;-webkit-user-select:none}
+.app{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,24vw,220px);gap:clamp(8px,2vw,20px);
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:radial-gradient(120% 90% at 35% 100%,var(--bg2),var(--bg) 70%)}
+@media (orientation:portrait){
+  .app{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translateX(100vw) rotate(90deg);transform-origin:0 0;
+    padding:max(10px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom))}
+}
+.stage{display:flex;flex-direction:column;min-height:0;gap:6px}
+.dialwrap{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+svg{width:100%;height:100%;max-height:100%;display:block;touch-action:none;cursor:grab}
+.ends{display:flex;justify-content:space-between;gap:8px;align-items:stretch;flex:none;min-height:22%}
+.end{flex:1;max-width:49%;border-radius:14px;padding:6px 14px;font-size:clamp(26px,min(5.2vmax,11vmin),56px);font-weight:700;line-height:1;display:flex;align-items:center;gap:8px;color:var(--ink);text-wrap:balance}
+.end span.arr{display:none}
+.end.l{background:#9fd3ec}.end.r{background:#f7a7b8;justify-content:flex-end;text-align:right}
+.end span.arr{font-size:1.1em;opacity:.6}
+.side{display:flex;flex-direction:column;gap:8px;justify-content:center;min-height:0}
+.title{font-size:13px;letter-spacing:.02em;color:#cdb7e0;font-weight:500;text-align:center}
+button{font:inherit;font-size:clamp(15px,2.2vw,18px);min-height:44px;border:0;border-radius:14px;padding:8px 12px;color:var(--ink);background:var(--btn);
+  box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button:focus-visible{outline:3px solid #9fd3ec;outline-offset:2px}
+#spin{background:var(--b3)}
+#toggle{background:var(--cover);color:#fff}
+#toggle[aria-pressed=true]{background:var(--b2);color:var(--ink)}
+#reroll{background:#cdb7e0}
+.score{min-height:44px;border-radius:14px;border:2px dashed rgba(246,236,217,.3);display:flex;align-items:center;justify-content:center;font-size:clamp(16px,2.4vw,20px);text-align:center;padding:4px 8px}
+.score b{font-size:1.5em;margin-right:6px}
+.hint{font-size:12px;color:#cdb7e0;font-weight:500;text-align:center}
+#target{transform-box:view-box;transform-origin:150px 150px;transition:transform 1.6s cubic-bezier(.15,.8,.2,1)}
+#cover{transform-box:view-box;transform-origin:150px 150px;transition:transform .7s cubic-bezier(.5,0,.2,1)}
+#needle{transform-box:view-box;transform-origin:150px 150px}
+@media (prefers-reduced-motion:reduce){#target,#cover{transition-duration:.01s}}
+@media (max-height:340px){.end{padding:4px 10px}.side{gap:6px}button{min-height:40px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage">
+    <div class="dialwrap">
+      <svg id="dial" viewBox="0 0 300 162" aria-label="Spectrum dial">
+        <defs>
+          <clipPath id="top"><rect x="0" y="0" width="300" height="150"/></clipPath>
+          <pattern id="stripes" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="10" height="10" fill="var(--cover)"/><rect width="4" height="10" fill="var(--cover2)"/>
+          </pattern>
+          <radialGradient id="faceg" cx="50%" cy="100%" r="100%">
+            <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ead9bb"/>
+          </radialGradient>
+        </defs>
+        <!-- housing -->
+        <path d="M6 150 A144 144 0 0 1 294 150 L294 160 L6 160 Z" fill="#160c20"/>
+        <path d="M14 150 A136 136 0 0 1 286 150 Z" fill="url(#faceg)"/>
+        <g clip-path="url(#top)">
+          <g id="target"></g>
+          <g id="cover">
+            <path d="M14 150 A136 136 0 0 1 286 150 Z" fill="url(#stripes)"/>
+            <path d="M14 150 A136 136 0 0 1 286 150" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+            <text x="150" y="105" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="rgba(255,255,255,.55)">hidden</text>
+          </g>
+        </g>
+        <g id="ticks"></g>
+        <g id="needle">
+          <line x1="150" y1="150" x2="150" y2="26" stroke="var(--needle)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="150" cy="26" r="10" fill="var(--knob)" stroke="var(--needle)" stroke-width="3"/>
+        </g>
+        <circle id="pivot" cx="150" cy="150" r="14" fill="var(--knob)" stroke="#160c20" stroke-width="4"/>
+      </svg>
+    </div>
+    <div class="ends">
+      <div class="end l"><span class="arr">←</span><span id="left">Cold</span></div>
+      <div class="end r"><span id="right">Hot</span><span class="arr">→</span></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="title">Spectrum Dial</div>
+    <button id="reroll" type="button">↻ New card</button>
+    <button id="spin" type="button">Spin target</button>
+    <button id="toggle" type="button" aria-pressed="false">Show target</button>
+    <div class="score" id="score" aria-live="polite">Drag the dial</div>
+    <div class="hint">Drag anywhere on the dial to move the needle</div>
+  </div>
+</div>
+<script>
+{
+const PAIRS=[["Cold","Hot"],["Useless","Useful"],["Overrated","Underrated"],["Boring","Exciting"],["Cheap","Expensive"],["Soft","Hard"],["Quiet","Loud"],["Ugly","Beautiful"],["Easy to spell","Hard to spell"],["Normal pet","Weird pet"],["Bad smell","Good smell"],["Snack","Meal"],["Villain","Hero"],["Rural","Urban"],["Tiny","Huge"],["Old fashioned","Futuristic"],["Unhealthy","Healthy"],["Mild","Spicy"],["Low effort","High effort"],["Forgettable","Unforgettable"],["Introvert job","Extrovert job"],["Sad song","Happy song"],["Bad gift","Great gift"],["Casual","Formal"],["Safe","Dangerous"],["Fragile","Durable"],["Underground","Mainstream"],["Wet","Dry"],["Slow","Fast"],["Bad movie","Good movie"],["Morning thing","Night thing"],["Normal","Weird"],["Short lived","Long lived"],["Smooth","Rough"],["Mental activity","Physical activity"],["Worst season","Best season"],["Calm","Chaotic"],["Needs a manual","Totally intuitive"],["Ordinary superpower","Amazing superpower"],["Bad first date","Great first date"],["Sweet","Savory"],["Cozy","Uncomfortable"],["Fad","Classic"],["Kid friendly","Adults only"],["Tastes bad","Tastes good"],["Easy to make","Hard to make"],["Square","Round"],["Light","Heavy"],["Harmless","Deadly"],["Simple","Complicated"],["Cute animal","Scary animal"],["Lazy","Hardworking"],["Inside","Outside"],["Common","Rare"],["Bad habit","Good habit"],["Small talk","Deep talk"],["Messy food","Clean food"],["Fiction","Non‑fiction feel"],["Plain","Fancy"],["Bad advice","Good advice"],["Cat person thing","Dog person thing"],["Broke","Rich"],["Beginner","Expert"],["Unpopular opinion","Popular opinion"],["Ancient","Modern"],["Background music","Dance music"],["Rest day","Workout day"],["Gross","Delicious"],["Underpaid","Overpaid"],["Silly","Serious"],["Overcooked","Undercooked"],["Worst chore","Best chore"],["Dumb invention","Genius invention"],["Feels short","Feels long"],["Star","Sidekick"],["Pointy","Squishy"],["Comfort food","Fancy food"],["Bad hobby","Great hobby"],["Tame","Wild"],["Guilty pleasure","Proud pleasure"]];
+const W=0.045; // width of one band, as a fraction of the half circle
+const $=id=>document.getElementById(id);
+const svg=$('dial'),target=$('target'),cover=$('cover'),needle=$('needle'),pivot=$('pivot');
+const CX=150,CY=150,R=136;
+const pt=(t,r)=>{const a=Math.PI*t;return [CX-r*Math.cos(a),CY-r*Math.sin(a)]};
+const wedge=(t1,t2,fill)=>{const [x1,y1]=pt(t1,R),[x2,y2]=pt(t2,R);return `<path d="M${CX} ${CY} L${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${fill}"/>`};
+const lab=(t,s)=>{const [x,y]=pt(t,R-16);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#2a1838">${s}</text>`};
+// target drawn centred at top (t=.5) then rotated
+const bands=[[-2.5,-1.5,'var(--b2)',2],[-1.5,-.5,'var(--b3)',3],[-.5,.5,'var(--b4)',4],[.5,1.5,'var(--b3)',3],[1.5,2.5,'var(--b2)',2]];
+target.innerHTML=bands.map(b=>wedge(.5+b[0]*W,.5+b[1]*W,b[2])).join('')+bands.map(b=>lab(.5+(b[0]+b[1])/2*W,b[3])).join('');
+// tick marks on the rim
+let tk='';for(let i=0;i<=20;i++){const t=i/20,[x1,y1]=pt(t,R),[x2,y2]=pt(t,R+(i%5?5:9));tk+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f6ecd9" stroke-opacity=".5" stroke-width="${i%5?1:2}"/>`}
+$('ticks').innerHTML=tk;
+
+let tgt=.5,tgtRot=0,shown=false,val=.5,deck=[],cur=-1;
+const setNeedle=v=>{val=Math.min(1,Math.max(0,v));needle.style.transform=`rotate(${(val-.5)*180}deg)`;score()};
+const setTarget=(c,spins)=>{const base=(c-.5)*180;const prev=tgtRot;let next=base+360*Math.round(prev/360)+360*spins;if(spins&&next<prev+360*spins-180)next+=360;tgtRot=next;tgt=c;target.style.transform=`rotate(${tgtRot}deg)`};
+const setShown=s=>{shown=s;cover.style.transform=s?'rotate(180deg)':'rotate(0deg)';$('toggle').textContent=s?'Hide target':'Show target';$('toggle').setAttribute('aria-pressed',s);score()};
+function score(){const el=$('score');if(!shown){el.textContent='Target hidden';return}
+  const d=Math.abs(val-tgt)/W;const p=d<=.5?4:d<=1.5?3:d<=2.5?2:0;
+  el.innerHTML=`<b>${p}</b>${p===1?'point':'points'}`}
+function reroll(){if(!deck.length){deck=PAIRS.map((_,i)=>i).sort(()=>Math.random()-.5);if(deck[deck.length-1]===cur)deck.reverse()}
+  cur=deck.pop();$('left').textContent=PAIRS[cur][0];$('right').textContent=PAIRS[cur][1]}
+$('reroll').addEventListener('click',reroll);
+$('spin').addEventListener('click',()=>{const lo=2.5*W,hi=1-2.5*W;setTarget(lo+Math.random()*(hi-lo),3);score()});
+$('toggle').addEventListener('click',()=>setShown(!shown));
+
+// dragging: work in screen space from the pivot, undoing the portrait rotation
+const portrait=matchMedia('(orientation: portrait)');
+let drag=false;
+function fromEvent(e){const r=pivot.getBoundingClientRect();const px=r.left+r.width/2,py=r.top+r.height/2;
+  let sx=e.clientX-px,sy=e.clientY-py;let lx=sx,ly=sy;if(portrait.matches){lx=sy;ly=-sx}
+  if(ly>0)return lx<0?0:1;const a=Math.atan2(-ly,lx);return 1-a/Math.PI}
+svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);setNeedle(fromEvent(e))});
+svg.addEventListener('pointermove',e=>{if(drag)setNeedle(fromEvent(e))});
+const end=()=>{drag=false};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+reroll();setTarget(2.5*W+Math.random()*(1-5*W),0);setShown(false);setNeedle(.5);
+}
+</script>
+</body>
+</html>

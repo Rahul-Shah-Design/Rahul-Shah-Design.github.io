@@ -10,6 +10,7 @@ exclude:
   - ClaudeProjects/atlas-run/CLAUDE.md
   - ClaudeProjects/WadaPalette/CLAUDE.md
   - ClaudeProjects/CardGames/CLAUDE.md
+  - ClaudeProjects/SpectrumDial/CLAUDE.md
   - ClaudeProjects/User State Map/process-states.py
   - chiron-stress-test
   - tools
