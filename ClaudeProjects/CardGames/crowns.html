@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Twelve Crowns</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#6d1027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Twelve Crowns">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#6d1027;--deep:#4a0819;--lift:#86203a;--bone:#f6eedd;--ink:#1d1a22;--red:#b3172f;--hot:#ffc4a8;--soft:#f3cdd0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.35 "Alegreya Sans",Verdana,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:auto;padding:0 16px 28px}
+h1,h2{font:600 28px/1.05 "Grenze Gotisch",Georgia,serif;margin:0}h3{margin:0;font-size:17px}p{margin:0}
+button,.btn{font:700 16px/1.1 "Alegreya Sans",Verdana,sans-serif;min-height:46px;border:0;border-radius:8px;padding:6px 12px;background:var(--bone);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.quiet{background:var(--lift);color:#fff}button:disabled{background:var(--deep);color:var(--soft);cursor:default}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}svg{display:block}
+header{display:flex;align-items:center;gap:6px;padding:8px 0}header h1{flex:1;font-size:25px}
+#board{display:grid;gap:12px}
+.march{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.march span{text-align:center;font-weight:800;font-size:15px;background:var(--lift);border-radius:4px;padding:2px 0}.march .dead{background:var(--deep);color:var(--soft);text-decoration:line-through}.march .now{background:var(--bone);color:var(--ink)}
+.card{display:block;position:relative;width:100%;aspect-ratio:5/7;min-height:0;background:var(--bone);color:var(--ink);border-radius:9px;box-shadow:0 3px 0 rgba(0,0,0,.35);overflow:hidden;padding:0}
+.card.red{color:var(--red)}.card .r{position:absolute;left:6px;top:4px;font:800 25px/1 "Alegreya Sans",sans-serif;display:flex;align-items:center;gap:2px}.card .r svg{width:.7em;height:.7em}
+.card .a{position:absolute;inset:17% 4% 0}.card .a svg{width:100%;height:100%}.card .pip{inset:38% 22% 10%}
+.boss{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center}
+.line{display:flex;align-items:baseline;gap:6px}.big{font:800 34px/1.1 "Alegreya Sans",sans-serif}.of{color:var(--soft);font-weight:700}
+.bar{height:12px;border-radius:6px;background:var(--deep);overflow:hidden;display:flex}.bar i{background:var(--hot)}.bar i+i{background:repeating-linear-gradient(45deg,#fff 0 4px,var(--hot) 4px 8px)}
+.block{color:var(--soft);line-height:1.25}
+.party{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.party li{background:var(--deep);border-radius:9px;padding:7px 8px;font-size:14px;line-height:1.3;color:var(--soft)}
+.party b{display:block;color:inherit;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.party svg{width:18px;height:18px;margin-bottom:2px}
+.party .now{background:var(--bone);color:var(--ink)}
+.panel{background:var(--deep);border-radius:12px;padding:14px;display:grid;gap:10px}.panel h2{line-height:1.1}
+.panel.end{background:var(--bone);color:var(--ink)}.panel.end button{background:var(--ink);color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 auto}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.who button{display:flex;align-items:center;justify-content:center;gap:7px}.who svg,.tag svg{width:16px;height:16px;flex:none}.who span{overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-flex;align-items:center;gap:5px;vertical-align:-2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{display:inline-flex;align-items:center;gap:3px;background:var(--bone);color:var(--ink);border-radius:6px;padding:3px 9px;font-weight:800;font-size:20px}.chip.red{color:var(--red)}.chip svg{width:15px;height:15px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.split div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;background:var(--bg);border-radius:9px;line-height:1.15;font-size:14px}
+.split button{font-size:24px;padding:0;height:50px}.split b{display:block;font-size:20px}.split .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding-top:6px}.hand .card{transition:transform .12s}
+.hand .card[aria-pressed=true]{transform:translateY(-6px);box-shadow:0 0 0 4px var(--hot),0 8px 0 rgba(0,0,0,.35)}
+.hand .card:disabled{background:#c9a9ab;color:var(--ink)}.hand .card.red:disabled{color:#7d0f21}
+.log{font-weight:700}
+details{background:var(--deep);border-radius:12px;padding:0 14px}summary{min-height:46px;display:flex;align-items:center;font-weight:700;cursor:pointer}ol{margin:0 0 12px;padding-left:24px;max-height:240px;overflow:auto}
+.seat{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--deep);border-radius:10px;padding:10px 12px}.seat svg{width:28px;height:28px}
+.seat label{font-weight:700;display:block;margin-bottom:4px}.seat small{font-weight:500;color:var(--soft);font-size:15px}
+input,select{font:700 17px "Alegreya Sans",Verdana,sans-serif;min-height:44px;width:100%;border:0;border-radius:8px;padding:0 10px;background:var(--bone);color:var(--ink)}
+.jk{display:flex;align-items:center;gap:10px;font-weight:700}.jk select{width:80px;margin-left:auto}
+.seats{display:grid;gap:8px}
+dialog{border:0;border-radius:14px;background:var(--bone);color:var(--ink);max-width:640px;width:calc(100% - 32px);max-height:90%;padding:18px 20px}dialog::backdrop{background:rgba(0,0,0,.65)}dialog ul{padding-left:20px;margin:10px 0 14px}dialog li{margin:6px 0}dialog button{background:var(--ink);color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Phones held sideways: a whole turn fits one screen */
+@media (orientation:landscape) and (max-height:500px){
+main{max-width:none}header{padding:4px 0}
+#board{gap:8px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#board>*{grid-column:1/-1}
+.march span{padding:0;font-size:14px}
+#board>.left{grid-column:1;display:grid;gap:8px;align-content:start}#board>.panel{grid-column:2;align-self:start}
+.boss{grid-template-columns:70px minmax(0,1fr);gap:12px}.boss .card .r{font-size:19px;left:4px}.boss h2{font-size:23px}.big{font-size:26px}.bar{height:9px}.block{font-size:15px;line-height:1.15}
+.party li{padding:5px 7px;font-size:13px;line-height:1.2}.party b{font-size:15px}.party svg{width:15px;height:15px;margin:0}
+.panel{padding:10px 12px;gap:7px}.panel h2{font-size:24px}.panel p{font-size:16px;line-height:1.25}.split button{height:44px}.split{gap:6px}
+#board.priv>.panel,#board.priv>.left{grid-row:1}#board.priv>.hand{grid-row:2}
+.party{gap:5px}.who{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.who button{padding:6px 5px;font-size:15px;gap:4px}.chips{position:absolute;right:12px;top:8px}.chip{font-size:17px;padding:2px 7px}.panel{position:relative}.panel h3{font-size:15px}.acts{gap:6px}.acts button{padding:6px 8px;font-size:15px}
+.seat{padding:7px 10px}.seat label{margin-bottom:2px;line-height:1.15}.seat small{display:block;font-size:14px}.seat button{padding:6px 8px;font-size:15px}
+.hand .card{aspect-ratio:auto;height:clamp(84px,calc(100vh - 226px),170px)}.hand .card .pip{inset:30% 22% 8%}
+.seats{grid-template-columns:1fr 1fr}.opt{display:none}.split button{height:42px}
+}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="H" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 15 2 11.500 2 7.800 2 5 4.200 3 6.800 3 9 3 11 4.200 12 6.200 13 4.200 15 3 17.200 3 19.800 3 22 5 22 7.800 22 11.500 19 15 12 21z"/></symbol>
+<symbol id="D" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.500Q15 7 20.500 12 15 17 12 22.500 9 17 3.500 12 9 7 12 1.500z"/></symbol>
+<symbol id="S" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c6 5 9.500 8 9.500 12 0 2.800-2 4.500-4.500 4.500-1.500 0-2.900-.6-3.800-1.800.3 2.300 1.200 4 2.800 5.300H8c1.600-1.300 2.500-3 2.800-5.300-.9 1.200-2.300 1.800-3.800 1.800-2.500 0-4.500-1.700-4.500-4.500C2.500 10 6 7 12 2z"/></symbol>
+<symbol id="C" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a4.800 4.800 0 0 1 4.200 7.200 4.800 4.800 0 1 1-3 8C13.500 19.500 14.500 21 16 22H8c1.500-1 2.500-2.500 2.800-4.800a4.800 4.800 0 1 1-3-8A4.800 4.800 0 0 1 12 2z"/></symbol>
+</defs></svg>
+<main>
+<header><a class="btn quiet" href="./">Games</a><h1>Twelve Crowns</h1><button id="undo" class="quiet">Undo</button><button id="help" class="quiet">Rules</button></header>
+<div id="board"></div>
+</main>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<dialog id="rules" aria-labelledby="rt"><h2 id="rt" tabindex="-1" autofocus style="outline:0">How to play</h2><ul>
+<li>Defeat four Jacks, four Queens, then four Kings. You win or lose as a team.</li>
+<li>Everyone has their own suit, deck and hand of up to five. Turns follow the set order.</li>
+<li>On your turn, play a card for damage equal to its number and use your class power at the same number. Or skip and take the hit.</li>
+<li><b>Spades</b> lower the boss’s attack until it dies. <b>Clubs</b> deal double. <b>Hearts</b> put used cards back under decks. <b>Diamonds</b> hand out draws. You choose who gets them.</li>
+<li>After you announce a card, teammates can join with the same number (10 total or less). An ace can pair with any one card. Every suit in the combo uses the full total.</li>
+<li>Joining uses up your next turn. If the boss survives, everyone in the combo takes a hit.</li>
+<li>Cover a hit by discarding cards worth at least the boss’s attack. Anyone can help. If the team can’t cover it, you lose.</li>
+<li>A boss blocks the power of its own suit, but the damage still counts. A Joker turns that off, and you don’t get hit that turn.</li>
+<li>Kill a boss exactly and it goes on top of its suit’s deck, worth 10, 15 or 20. After any kill, nobody gets hit and the next player goes.</li>
+<li>You can’t skip if everyone else just skipped. If all hands are empty, you lose.</li>
+<li>Don’t say what’s in your hand. You can say how good your turn looks.</li>
+</ul><p style="font-size:15px;margin-bottom:12px">A house variant inspired by the card game Regicide, by Badgers from Mars.</p><form method="dialog"><button>Back to the game</button></form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='twelve-crowns', ALL='SCHD';
+const SUIT={S:'Spades',C:'Clubs',H:'Hearts',D:'Diamonds'}, CLASS={S:'Guardian',C:'Warrior',H:'Healer',D:'Mage'};
+const DOES={S:'Lowers the boss’s attack',C:'Deals double damage',H:'Puts used cards back',D:'Hands out new cards'};
+const BLOCK={S:'Spades can’t lower its attack',C:'Clubs don’t deal double',H:'Hearts can’t return cards',D:'Diamonds can’t draw'};
+const RN={1:'A',11:'J',12:'Q',13:'K'}, LONG={1:'Ace',11:'Jack',12:'Queen',13:'King'}, ATK={11:10,12:15,13:20}, HP={11:20,12:30,13:40};
+const su=c=>c[0], nu=c=>+c.slice(1), val=c=>ATK[nu(c)]||nu(c), rk=c=>RN[nu(c)]||nu(c), full=c=>`${LONG[nu(c)]||nu(c)} of ${SUIT[su(c)]}`;
+const sum=a=>a.reduce((x,y)=>x+y,0), worth=a=>sum(a.map(val));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ico=s=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${s}"/></svg>`, red=c=>'HD'.includes(su(c))?'red':'';
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function royal(n,s){
+  const robe={S:'#39558a',C:'#4b6b4a',H:'#b3172f',D:'#c8622a'}[s], dark={S:'#263a63',C:'#33492f',H:'#7d0f21',D:'#93431a'}[s], hair={11:'#8a4b24',12:'#2b1a1a',13:'#b9b1a6'}[n];
+  return `<svg viewBox="0 0 60 66" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M2 66c1-15 12-21 28-21s27 6 28 21z" fill="${robe}"/><path d="M34 45c14 1 23 8 24 21H40c2-8 0-15-6-21z" fill="${dark}"/><path d="M14 49l16 12 16-12-5-5H19z" fill="#fff"/><path d="M20 49l10 8 10-8" fill="none" stroke="${dark}" stroke-width="2"/>
+  ${n===12?`<path d="M13 22c0-12 34-12 34 0l3 26H10z" fill="${hair}"/>`:`<path d="M15 22c0-11 30-11 30 0v14H15z" fill="${hair}"/>`}
+  <path d="M18 24h24v12c0 8-6 13-12 13s-12-5-12-13z" fill="#efc4a2"/><path d="M34 24h8v12c0 8-5 12-10 13 5-7 6-16 2-25z" fill="#d9a27e"/>
+  <path d="M21 29l6 1.500M39 29l-6 1.500" stroke="#1d1a22" stroke-width="2"/><circle cx="24.500" cy="33.500" r="1.800" fill="#1d1a22"/><circle cx="35.500" cy="33.500" r="1.800" fill="#1d1a22"/>
+  ${n===13?`<path d="M17 36c4 3 8 1 13 2 5-1 9 1 13-2 1 14-7 21-13 21S16 50 17 36z" fill="${hair}"/><path d="M26 43h8" stroke="#7d0f21" stroke-width="2.500"/>`:`<path d="M26 42q4 ${n===12?3:-2} 8 0" stroke="#7d0f21" stroke-width="2.500" fill="none"/>`}
+  ${n===11?`<path d="M12 22c2-10 10-13 20-13s15 5 16 13z" fill="${robe}"/><path d="M12 20h36v5H12z" fill="${dark}"/><path d="M41 18C42 8 48 3 56 2c0 9-5 15-14 18z" fill="#fff"/>`:
+  `<path d="M14 23L11 ${n===13?3:8}l10 8 9-${n===13?11:8} 9 ${n===13?11:8} 10-8-3 ${n===13?20:15}z" fill="#ffb63d"/><path d="M14 18.500h32V24H14z" fill="#d98a1c"/><circle cx="30" cy="21" r="2.600" fill="${robe}"/><circle cx="21" cy="21" r="1.600" fill="#fff"/><circle cx="39" cy="21" r="1.600" fill="#fff"/>`}</svg>`}
+
+/* ---------- state ---------- */
+let db={names:{S:'',C:'',H:'',D:''},order:['S','C','H','D'],jn:2,g:null}, past=[], V=null, sel=[];
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.order&&d.order.length===4)db=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const name=s=>(db.names[s]||'').trim()||CLASS[s], nm=s=>esc(name(s));
+const each=f=>Object.fromEntries([...ALL].map(s=>[s,f(s)]));
+function start(){const decks=each(s=>shuffle([1,2,3,4,5,6,7,8,9,10].map(n=>s+n)));
+  db.g={castle:[11,12,13].flatMap(n=>shuffle([...ALL].map(s=>s+n))),i:0,dmg:0,sh:0,psp:0,open:false,jok:db.jn,
+    hands:each(s=>decks[s].splice(0,5)),decks,discs:each(()=>[]),cur:0,skip:{},yl:{},phase:'turn',table:[],hits:[],paid:0,give:{},pot:0,total:0,log:[],over:null}}
+const G=()=>db.g, boss=()=>G().castle[Math.min(G().i,11)], atk=()=>Math.max(0,ATK[nu(boss())]-G().sh), left=()=>Math.max(0,HP[nu(boss())]-G().dmg);
+const cur=()=>db.order[G().cur], log=m=>G().log.push(m), team=()=>sum([...ALL].map(s=>worth(G().hands[s])));
+const live=s=>G().open||su(boss())!==s;
+function act(f){past.push(JSON.stringify(db.g));if(past.length>200)past.shift();V=null;sel=[];f();save();draw();scrollTo(0,0);$('live').textContent=G().log.at(-1)||''}
+const lose=m=>{log(m);G().over='lose';G().phase='over'};
+
+function canJoin(c){const t=G().table;if(t.length===1)return nu(c)===1||nu(t[0])===1||(nu(c)===nu(t[0])&&nu(c)<=5);
+  return t.every(x=>nu(x)===nu(c)&&nu(x)>1)&&nu(c)*(t.length+1)<=10}
+// Based only on public information, so the buttons never give away a hand
+const mayJoin=s=>{const g=G(),t=g.table;return !t.some(c=>su(c)===s)&&!g.skip[s]&&g.hands[s].length>0&&(t.length===1||(t.every(c=>nu(c)>1&&nu(c)===nu(t[0]))&&nu(t[0])*(t.length+1)<=10))};
+const canSkip=s=>{const g=G();return !g.hands[s].length||!db.order.filter(x=>x!==s).every(x=>g.yl[x])};
+const take=(s,c)=>{const g=G();g.hands[s]=g.hands[s].filter(x=>x!==c)};
+
+function announce(c){const g=G(),s=su(c);take(s,c);g.table=[c];g.yl[s]=false;log(`${name(s)} played the ${full(c)}.`);if(ALL.split('').some(mayJoin))g.phase='join';else resolve()}
+function join(c){const g=G(),s=su(c);take(s,c);g.table.push(c);log(`${name(s)} joined with the ${full(c)}.`);if(!ALL.split('').some(mayJoin))resolve()}
+function resolve(){const g=G();g.total=worth(g.table);stepHearts()}
+const played=s=>G().table.some(c=>su(c)===s);
+const cap=(k,s)=>{const g=G();return k==='hearts'?g.discs[s].length:Math.min(5-g.hands[s].length,g.decks[s].length)};
+function fill(k){const g=G();g.pot=Math.min(g.total,sum([...ALL].map(s=>cap(k,s))));g.give=each(()=>0);
+  const have=s=>k==='hearts'?g.decks[s].length+g.hands[s].length:g.hands[s].length;
+  for(let n=0;n<g.pot;n++){const o=db.order.filter(s=>g.give[s]<cap(k,s)).sort((a,b)=>have(a)+g.give[a]-have(b)-g.give[b]);g.give[o[0]]++}return g.pot}
+function stepHearts(){if(played('H')&&live('H')&&fill('hearts'))G().phase='hearts';else stepDiamonds()}
+function stepDiamonds(){if(played('D')&&live('D')&&fill('diamonds'))G().phase='diamonds';else damage()}
+function handOut(){const g=G(),k=g.phase,said=[];
+  for(const s of db.order){const n=g.give[s];if(!n)continue;said.push(`${name(s)} ${n}`);if(k==='hearts'){shuffle(g.discs[s]);g.decks[s].push(...g.discs[s].splice(0,n))}else g.hands[s].push(...g.decks[s].splice(0,n))}
+  log((k==='hearts'?'Cards back under decks: ':'Cards drawn: ')+(said.join(', ')||'none')+'.');if(k==='hearts')stepDiamonds();else damage()}
+function damage(){const g=G(),b=boss(),d=g.total*(played('C')&&live('C')?2:1);
+  if(played('S')){if(live('S'))g.sh+=g.total;else g.psp+=g.total}
+  g.pile=(g.pile||[]).concat(g.table);g.dmg+=d;log(`${d} damage to the ${full(b)}.`);const who=g.table.map(su);g.table=[];
+  if(g.dmg>=HP[nu(b)]){const exact=g.dmg===HP[nu(b)];for(const c of g.pile)g.discs[su(c)].push(c);g.pile=[];
+    if(exact)g.decks[su(b)].unshift(b);else g.discs[su(b)].push(b);
+    log(exact?`Exact kill! The ${full(b)} is on top of ${name(su(b))}’s deck.`:`The ${full(b)} is defeated.`);
+    g.i++;g.dmg=g.sh=g.psp=0;g.open=false;g.skip={};g.yl={};
+    if(g.i===12){g.over='win';g.phase='over';return}
+    return advance()}
+  for(const s of who.slice(1)){g.skip[s]=true;g.yl[s]=false}
+  g.hits=atk()?who:[];nextHit()}
+function nextHit(){const g=G();g.paid=0;if(!g.hits.length)return advance();if(team()<atk())return lose(`${name(g.hits[0])} took ${atk()} and the team couldn’t cover it.`);g.phase='hit'}
+function pay(s,cs){const g=G();for(const c of cs){take(s,c);g.discs[s].push(c)}g.paid+=worth(cs);log(`${name(s)} discarded ${worth(cs)}${s===g.hits[0]?'':` to help ${name(g.hits[0])}`}.`);if(g.paid>=atk()){g.hits.shift();nextHit()}}
+function advance(){const g=G();g.phase='turn';if(![...ALL].some(s=>g.hands[s].length))return lose('Every hand is empty.');
+  do{g.cur=(g.cur+1)%4;if(!g.skip[cur()])break;g.skip[cur()]=false}while(true)}
+function skipTurn(){const g=G(),s=cur();g.yl[s]=true;log(`${name(s)} skipped.`);g.hits=atk()?[s]:[];nextHit()}
+function joker(){const g=G(),s=cur();g.jok--;g.yl[s]=false;if(!g.open){g.open=true;g.sh+=g.psp;g.psp=0}log(`${name(s)} used a Joker. The boss’s block is off.`);advance()}
+
+/* ---------- screens ---------- */
+const chip=c=>`<span class="chip ${red(c)}" role="img" aria-label="${full(c)}">${rk(c)}${ico(su(c))}</span>`;
+const face=c=>`<span class="r">${rk(c)}${ico(su(c))}</span>`+(nu(c)>10?`<span class="a">${royal(nu(c),su(c))}</span>`:`<span class="a pip">${ico(su(c))}</span>`);
+const tag=s=>`<span class="tag">${ico(s)}${nm(s)}</span>`;
+const who=(list,mode,verb)=>`<div class="who">${list.map(s=>`<button class="quiet" id="w${s}" data-view="${mode}" data-s="${s}" aria-label="${nm(s)}, ${SUIT[s]}: ${verb}">${ico(s)}<span>${nm(s)}</span></button>`).join('')}</div>`;
+function bossBox(hurt=0){const g=G(),b=boss(),m=HP[nu(b)],l=left(),h=Math.min(l,hurt);
+  return `<section class="boss" aria-label="Boss"><div class="card ${red(b)}" aria-hidden="true">${face(b)}</div><div><h2>${full(b)}</h2>
+  <div class="line"><span class="big">${l}</span><span class="of">/ ${m} health</span></div><div class="bar" aria-hidden="true"><i style="width:${(l-h)/m*100}%"></i><i style="width:${h/m*100}%"></i></div>
+  <div class="line"><span class="big">${atk()}</span><span class="of">attack${g.sh?` (cut by ${g.sh})`:''}</span></div><p class="block">${g.open?'Block is off, every suit works':BLOCK[su(b)]}</p></div></section>`}
+const party=()=>{const g=G();return `<ul class="party" aria-label="Team, in turn order">${db.order.map(s=>`<li class="${g.phase!=='over'&&s===cur()?'now':''}">${ico(s)}<b>${nm(s)}</b>Hand ${g.hands[s].length}<br>Deck ${g.decks[s].length}<br>Used ${g.discs[s].length}${g.skip[s]?'<br>Skips next':''}</li>`).join('')}</ul>`};
+const march=()=>`<div class="march" role="img" aria-label="${G().i} of 12 bosses defeated">${G().castle.map((c,i)=>`<span class="${i<G().i?'dead':i===G().i?'now':''}">${rk(c)}</span>`).join('')}</div>`;
+
+function publicPanel(){const g=G(),last=g.log.slice(-2).map(x=>esc(x)).join(' ');
+  if(g.phase==='over')return `<section class="panel end"><h2>${g.over==='win'?'All twelve crowns are yours':'The crowns hold'}</h2><p>${g.over==='win'?`You won with ${g.jok} Joker${g.jok===1?'':'s'} left.`:`${esc(g.log.at(-1))} You defeated ${g.i} of 12.`}</p><div class="acts"><button id="again">Play again</button><button id="tosetup">Change players</button></div></section>`;
+  if(g.phase==='turn'){const s=cur();return `<section class="panel"><p class="log">${last||'Everyone has five cards. The first Jack steps up.'}</p><h2>Pass to ${nm(s)}</h2><p>${CLASS[s]}, ${SUIT[s]}. Only ${nm(s)} should see the next screen.</p><div class="acts"><button id="show" data-view="turn" data-s="${s}">I’m ${nm(s)}, show my hand</button></div></section>`}
+  if(g.phase==='join'){const t=g.table,ok=[...db.order].filter(mayJoin),n=nu(t[0]),a=t.length===1;
+    const m=n===1?'One teammate can join with any card.':a&&n<=5?`Join with ${n===8?'an':'a'} ${n} or an ace?`:a?'Join with an ace?':`Join with another ${n}?`;
+    return `<section class="panel"><h2>${t.map(c=>nm(su(c))).join(' and ')}: ${worth(t)} total</h2><div class="chips">${t.map(chip).join('')}</div><p><b>${m}</b> Tap your name to check your hand. Joining uses up your next turn.</p>${who(ok,'join','check hand and join')}<div class="acts"><button id="go">${a?'Nobody’s joining, play it':'Play the combo'}</button></div></section>`}
+  if(g.phase==='hearts'||g.phase==='diamonds'){const h=g.phase==='hearts',used=sum(Object.values(g.give)),S=h?'H':'D';
+    return `<section class="panel"><h2>${nm(S)}: ${h?'return':'hand out'} ${g.pot} card${g.pot===1?'':'s'}</h2><p><span class="opt">${h?'Used cards go under each player’s deck.':'Up to five cards in a hand.'} </span><b>${g.pot-used} left to give.</b></p>
+    <div class="split">${db.order.map(s=>`<div><button class="quiet" id="m${s}" data-g="${s}" data-v="-1" aria-label="One less for ${nm(s)}" ${g.give[s]?'':'disabled'}>−</button><span><span class="n">${nm(s)}</span><b>${g.give[s]}</b>of ${cap(g.phase,s)}</span><button class="quiet" id="p${s}" data-g="${s}" data-v="1" aria-label="One more for ${nm(s)}" ${used<g.pot&&g.give[s]<cap(g.phase,s)?'':'disabled'}>+</button></div>`).join('')}</div><div class="acts"><button id="deal">${h?'Return':'Draw'} ${used}</button></div></section>`}
+  const s=g.hits[0],need=atk()-g.paid,help=db.order.filter(x=>x!==s&&g.hands[x].length);
+  return `<section class="panel"><p class="log opt">${last}</p><h2>${nm(s)} takes ${atk()}</h2><p>${g.paid?`<b>${need} left to cover.</b>`:'Discard cards worth at least that much.'} <span class="opt">Anyone can help.</span>${g.hits.length>1?` ${nm(g.hits[1])} gets hit next.`:''}</p>${g.hands[s].length?`<div class="acts"><button id="show" data-view="pay" data-s="${s}">${nm(s)}, pick cards</button></div>`:`<p>${nm(s)} has no cards.</p>`}${help.length?`<h3>Or help out</h3>${who(help,'pay','help cover the hit')}`:''}</section>`}
+
+function preview(c){const g=G(),s=su(c),n=val(c),d=n*(s==='C'&&live(s)?2:1),l=left()-d,cut=s==='S'&&live(s)?n:0,x=[`<b>${d} damage</b>`];
+  if(cut)x.push(`attack −${cut}`);if(!live(s))x.push('power blocked');else if(s==='H')x.push(`return up to ${Math.min(n,sum([...ALL].map(q=>g.discs[q].length)))}`);
+  else if(s==='D')x.push(`up to ${Math.min(n,sum([...ALL].map(q=>Math.min(5-g.hands[q].length+(q===s?1:0),g.decks[q].length))))} draws`);
+  return {d,t:x.join(', ')+'. '+(l===0?'<b>Exact kill.</b>':l<0?`<b>Kills it</b>, ${-l} over.`:`Then you take <b>${Math.max(0,atk()-cut)}</b>. The rest of your hand is worth ${worth(g.hands[s])-n}.`)}}
+function privateView(){const g=G(),s=V.s,h=g.hands[s].slice().sort((a,b)=>val(a)-val(b)),mode=V.mode;let m='',b='',hurt=0,ok=()=>true;
+  if(mode==='turn'){if(sel.length){const p=preview(sel[0]);m=p.t;hurt=p.d}else m=h.length?'<b>Your turn.</b> Tap a card to see what it does. Teammates can join after you announce it.':'<b>You’re out of cards.</b> Skip and let the team cover you, or use a Joker.';
+    b=`<button id="play" ${sel.length?'':'disabled'}>Announce card</button><button id="skip" class="quiet" ${canSkip(s)?'':'disabled'}>${canSkip(s)?`Skip, take ${atk()}`:'Can’t skip'}</button><button id="joker" class="quiet" ${g.jok?'':'disabled'}>Joker (${g.jok})</button>`}
+  if(mode==='join'){ok=canJoin;const can=h.some(ok),t=sel.length?worth(g.table)+val(sel[0]):0;m=sel.length?`<b>${t} total.</b> Your ${SUIT[s]} power ${live(s)?`works at ${t}`:'is blocked'}. If the boss survives, you take a hit too.`:can?'Tap a card to join with.':'You don’t have a card that fits.';
+    if(sel.length){const su2=[...g.table.map(su),s];hurt=t*(su2.includes('C')&&live('C')?2:1)}
+    b=`<button id="join" ${sel.length?'':'disabled'}>Join in</button><button id="hide" class="quiet">Don’t join</button>`}
+  if(mode==='pay'){const need=atk()-g.paid,t=worth(sel);m=`<b>${need} to cover.</b> Picked ${t}${t>need?`, ${t-need} over`:t&&t<need?`, ${need-t} short`:''}. ${worth(h)<need?`Your hand is worth ${worth(h)}, so you’ll need help.`:''}`;
+    b=`<button id="pay" ${sel.length?'':'disabled'}>Discard ${t||''}</button><button id="hide" class="quiet">Hide my hand</button>`}
+  return `<div class="left">${bossBox(hurt)}</div><section class="panel"><h2>${tag(s)}</h2><p>${m}</p><div class="acts">${b}</div></section>
+  <div class="hand" role="group" aria-label="Your hand">${h.map(c=>`<button class="card ${red(c)}" id="c${c}" data-c="${c}" aria-pressed="${sel.includes(c)}" aria-label="${full(c)}, worth ${val(c)}" ${ok(c)?'':'disabled'}>${face(c)}</button>`).join('')}</div>`}
+
+const setup=()=>`<p>Pass one phone around. Everyone picks a suit, and turns go in this order. Fewer than four people? Put the same name on two suits.</p>
+  <div class="seats">${db.order.map((s,i)=>`<div class="seat">${ico(s)}<div><label for="n${s}">${CLASS[s]} <small>${DOES[s]}</small></label><input id="n${s}" data-n="${s}" maxlength="14" autocomplete="off" placeholder="Name" value="${esc(db.names[s])}"></div><button class="quiet" data-up="${i}" id="u${s}" aria-label="Move ${CLASS[s]} earlier" ${i?'':'disabled'}>Move up</button></div>`).join('')}</div>
+  <label class="jk" for="jn">Jokers the team shares<select id="jn">${[0,1,2,3,4].map(n=>`<option ${n===db.jn?'selected':''}>${n}</option>`).join('')}</select></label><button id="start">Deal the cards</button>`;
+
+function draw(){const g=G(),id=document.activeElement&&document.activeElement.id,B=$('board');$('undo').hidden=!g;$('undo').disabled=!past.length;
+  B.className=g?(V?'play priv':'play'):'';
+  if(!g)B.innerHTML=setup();
+  else if(V)B.innerHTML=privateView();
+  else B.innerHTML=march()+`<div class="left" style="display:grid;gap:12px;align-content:start">${g.over==='win'?'':bossBox()}${party()}</div>`+publicPanel()+`<details><summary>Move history</summary><ol reversed>${g.log.slice().reverse().map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>${g.over?'':'<button id="tosetup" class="quiet">Start over</button>'}`;
+  if(id&&$(id))$(id).focus({preventScroll:true})}
+
+$('board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.view){V={s:d.s,mode:d.view};sel=[];draw();scrollTo(0,0);return}
+  if(d.c){sel=sel.includes(d.c)?sel.filter(x=>x!==d.c):V.mode==='pay'?[...sel,d.c]:[d.c];return draw()}
+  if(d.g){G().give[d.g]+=+d.v;save();return draw()}
+  if(d.up){const i=+d.up;[db.order[i-1],db.order[i]]=[db.order[i],db.order[i-1]];save();return draw()}
+  const s=V&&V.s,p=sel.slice();
+  ({start:()=>{past=[];start();save();draw();scrollTo(0,0)},again:()=>{past=[];start();save();draw();scrollTo(0,0)},tosetup:()=>act2(),play:()=>act(()=>announce(p[0])),join:()=>act(()=>join(p[0])),pay:()=>act(()=>pay(s,p)),
+    skip:()=>act(skipTurn),joker:()=>act(joker),go:()=>act(resolve),deal:()=>act(handOut),hide:()=>{V=null;sel=[];draw()}})[b.id]?.()});
+let armed=0;const act2=()=>{if(!G().over&&Date.now()-armed>4000){armed=Date.now();$('tosetup').textContent='Tap again to end this game';return}armed=0;past=[];V=null;db.g=null;save();draw();scrollTo(0,0)};
+$('board').addEventListener('input',e=>{const t=e.target;if(t.dataset.n){db.names[t.dataset.n]=t.value;save()}if(t.id==='jn'){db.jn=+t.value;save()}});
+$('undo').onclick=()=>{const p=past.pop();if(p){db.g=JSON.parse(p);V=null;sel=[];save();draw()}};
+$('help').onclick=()=>$('rules').showModal();
+let lock;const awake=async()=>{try{if(!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&V){V=null;sel=[];draw()}awake()});document.addEventListener('click',awake);
+draw();
+}
+</script></body></html>

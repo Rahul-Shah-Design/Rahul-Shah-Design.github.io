@@ -42,14 +42,14 @@ svg{display:block}[hidden]{display:none!important}
 #home .pic{flex:1;display:grid;place-items:center;min-height:130px}
 #home .pic svg{height:100%;max-height:42vh;width:100%}
 #home b{align-self:flex-start;background:var(--bone);color:var(--ink);border-radius:8px;padding:12px 20px}
-#track{grid-column:1/-1;background:#f6eedd;color:#1d1a22;font-weight:700;padding:14px 18px;text-align:center}
+#track{grid-column:1/-1;background:#f6eedd;font-weight:700;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;padding:2px 16px}#track a{color:#1d1a22;min-height:44px;display:flex;align-items:center}
 #home small{font-size:16px;opacity:.9}
 @media(max-width:600px){#home{grid-template-columns:1fr;grid-template-rows:auto 1fr 1fr}#track{order:-1}#home button{min-height:300px}#home .pic{min-height:110px}#home .pic svg{max-height:22vh}}
 </style>
 <main id="home">
 <button id="pick-s"><span class="pic" id="art-s"></span><h2>Scoundrel</h2><span>Crawl a 44-card dungeon, four cards at a time, on 20 health.</span><small id="rec-s"></small><b id="go-s">Play</b></button>
 <button id="pick-r"><span class="pic" id="art-r"></span><h2>Regicide</h2><span>Bring down twelve royals with a hand of eight and two Jesters.</span><small id="rec-r"></small><b id="go-r">Play</b></button>
-<a id="track" href="tracker.html">Playing Regicide in person? Open the boss tracker</a>
+<nav id="track" aria-label="For groups"><a href="crowns.html">Team game: pass the phone</a><a href="tracker.html">Boss tracker for real cards</a></nav>
 </main>
 
 <style>
@@ -114,7 +114,7 @@ dialog label{display:flex;gap:10px;align-items:center;min-height:44px;font-weigh
 #home button{min-height:0;padding:10px 20px 14px;gap:6px;font-size:16px}
 #home h2{font-size:38px}#home .pic{min-height:70px}#home .pic svg{max-height:32vh}
 #home b{padding:12px 24px}#home small{font-size:15px}
-#track{order:-1;padding:11px 16px}
+#track{order:-1}
 header{padding:4px 0}header h1{font-size:25px}
 .cols{grid-template-columns:minmax(0,1fr);gap:12px}
 .main{gap:8px;align-items:start}

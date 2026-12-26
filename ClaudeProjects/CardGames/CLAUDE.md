@@ -6,6 +6,10 @@ Two solo card games in one page: Scoundrel (Zach Gage and Kurt Bieg) and solo Re
 - A card is a string, suit letter plus rank number (`S11`). Aces are 14 in Scoundrel, 1 in Regicide.
 - `db.s` and `db.r` hold each game's state as plain JSON; `act()` snapshots it for undo, runs a
   move, saves and redraws. Scoundrel functions start with `s`, Regicide's with `r`.
+- `crowns.html` is Twelve Crowns, Rahul's pass-the-phone team variant: four suits as classes, each with its
+  own deck and hand, turns in a set order. Joining a combo skips that player's next turn. State is `db.g`;
+  `V` is who is privately viewing a hand and is never saved, so a reload lands on the public screen.
+  Public screens must only use public information (`mayJoin`), never what is in a hand. Saved under `twelve-crowns`.
 - Phones held sideways get their own layout from one `(orientation:landscape) and (max-height:500px)`
   block in each page. A whole turn must fit 667x331 (small iPhone, Safari bars showing) without scrolling.
 - Saved in localStorage under `two-solo-games`.
