@@ -155,7 +155,8 @@ with the original, and those links were shared.
 
 The root `index.html` and the employer pages (`modern-classroom-project/`, `wayfinder-classic/`, `codepath/`, `playlab-classic/`, `collegeboard/`) share a design: the root page is the
 general-audience version, the employer page is that same page with a "Prepared for" logo lockup and
-copy angled at one role. `wayfinder/` and `playlab/` are the exceptions: same content and scripts, but restyled
+copy angled at one role. Their headings are Atkinson Hyperlegible Next at 650 (the only weight loaded), over
+Inter body text; it replaced Fraunces, which read as AI-made, so don't bring that back. `wayfinder/` and `playlab/` are the exceptions: same content and scripts, but restyled
 wholesale in the employer's own brand. They are **separate files with separate asset copies** — the root page reads
 from `assets/`, the employer page from its own folder — so retargeting copy for one employer can never
 silently rewrite the page everyone else sees. The cost is that a swapped image (a new résumé, a new
